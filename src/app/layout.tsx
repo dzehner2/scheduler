@@ -1,6 +1,21 @@
 import type { Metadata } from "next";
 import {
   Audiowide,
+  Baloo_2,
+  Barlow_Semi_Condensed,
+  Bricolage_Grotesque,
+  Chakra_Petch,
+  Courier_Prime,
+  Crimson_Pro,
+  EB_Garamond,
+  Exo_2,
+  Fraunces,
+  IBM_Plex_Mono,
+  Josefin_Sans,
+  Kanit,
+  Quicksand,
+  Space_Mono,
+  Varela_Round,
   Bangers,
   Bungee,
   Cinzel_Decorative,
@@ -40,6 +55,22 @@ const luckiest = Luckiest_Guy({ weight: "400", subsets: ["latin"], variable: "--
 const audiowide = Audiowide({ weight: "400", subsets: ["latin"], variable: "--font-audiowide", preload: false });
 const righteous = Righteous({ weight: "400", subsets: ["latin"], variable: "--font-righteous", preload: false });
 const rubikMono = Rubik_Mono_One({ weight: "400", subsets: ["latin"], variable: "--font-rubik-mono", preload: false });
+// Body fonts, one paired with each vibe (see BODY_FONTS in lib/vibeKit.ts).
+const bBricolage = Bricolage_Grotesque({ subsets: ["latin"], variable: "--b-bricolage" });
+const bBarlow = Barlow_Semi_Condensed({ weight: ["400", "600", "700"], subsets: ["latin"], variable: "--b-barlow", preload: false });
+const bBaloo = Baloo_2({ subsets: ["latin"], variable: "--b-baloo", preload: false });
+const bChakra = Chakra_Petch({ weight: ["400", "600", "700"], subsets: ["latin"], variable: "--b-chakra", preload: false });
+const bFraunces = Fraunces({ subsets: ["latin"], variable: "--b-fraunces", preload: false });
+const bExo = Exo_2({ subsets: ["latin"], variable: "--b-exo", preload: false });
+const bPlexMono = IBM_Plex_Mono({ weight: ["400", "600", "700"], subsets: ["latin"], variable: "--b-plex-mono", preload: false });
+const bCourier = Courier_Prime({ weight: ["400", "700"], subsets: ["latin"], variable: "--b-courier", preload: false });
+const bCrimson = Crimson_Pro({ subsets: ["latin"], variable: "--b-crimson", preload: false });
+const bJosefin = Josefin_Sans({ subsets: ["latin"], variable: "--b-josefin", preload: false });
+const bGaramond = EB_Garamond({ subsets: ["latin"], variable: "--b-garamond", preload: false });
+const bKanit = Kanit({ weight: ["400", "600", "700"], subsets: ["latin"], variable: "--b-kanit", preload: false });
+const bQuicksand = Quicksand({ subsets: ["latin"], variable: "--b-quicksand", preload: false });
+const bVarela = Varela_Round({ weight: "400", subsets: ["latin"], variable: "--b-varela", preload: false });
+const bSpaceMono = Space_Mono({ weight: ["400", "700"], subsets: ["latin"], variable: "--b-space-mono", preload: false });
 
 export const metadata: Metadata = {
   title: "PlayDate",
@@ -51,6 +82,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const fonts = [
     display, lcd, body, bangers, orbitron, fredoka, pressStart, monoton, marker, typewriter,
     creepster, pacifico, cinzel, luckiest, audiowide, righteous, rubikMono,
+    bBricolage, bBarlow, bBaloo, bChakra, bFraunces, bExo, bPlexMono, bCourier, bCrimson, bJosefin,
+    bGaramond, bKanit, bQuicksand, bVarela, bSpaceMono,
   ]
     .map((f) => f.variable)
     .join(" ");

@@ -9,7 +9,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
   if (await currentUser()) redirect("/dashboard");
   return (
     <main className="container narrow">
-      <div className="card stack" style={{ marginTop: 64 }}>
+      <div className="card stack hero enter" style={{ marginTop: 64 }}>
         <Logo />
         <p className="muted">Sign in with the Google account you signed up with.</p>
         {error && <div className="alert error">{error}</div>}

@@ -24,13 +24,17 @@ export default function QuoteRotator() {
   const q = QUOTES[i];
   return (
     <figure
-      className="quote"
+      className="quote vhs"
       onMouseEnter={() => setHover(true)}
       onMouseLeave={() => setHover(false)}
       onFocus={() => setHover(true)}
       onBlur={() => setHover(false)}
     >
-      <blockquote key={i} className="quote-line">
+      <div className="vhs-label" aria-hidden="true">
+        <span>PLAY &#9654;</span>
+        <span>SP 0:{String(i * 7 + 12).padStart(2, "0")}</span>
+      </div>
+      <blockquote key={i} className="quote-line vhs-in">
         &ldquo;{q.line}&rdquo;
       </blockquote>
       <figcaption className="quote-source">{q.source}</figcaption>

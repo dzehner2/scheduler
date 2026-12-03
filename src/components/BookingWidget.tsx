@@ -51,6 +51,20 @@ const BRAND_COPY = {
 
 type Step = "pick" | "form" | "done";
 
+/** Split a day's slots into Morning, Afternoon and Evening in the guest's time zone. */
+function groupByPartOfDay(slots: string[], zone: string): { label: string; slots: string[] }[] {
+  const groups = [
+    { label: "Morning", slots: [] as string[] },
+    { label: "Afternoon", slots: [] as string[] },
+    { label: "Evening", slots: [] as string[] },
+  ];
+  for (const s of slots) {
+    const h = DateTime.fromISO(s, { zone }).hour;
+    groups[h < 12 ? 0 : h < 17 ? 1 : 2].slots.push(s);
+  }
+  return groups.filter((g) => g.slots.length);
+}
+
 export default function BookingWidget(p: Props) {
   const v = p.vibeCopy ?? { tagline: "", pick: "Pick a time", done: "You are booked." };
   const C = p.branded ? BRAND_COPY : { ...BASE_COPY, pick: v.pick, done: v.done };
@@ -171,7 +185,7 @@ export default function BookingWidget(p: Props) {
 
   return (
     <div className="card booking">
-      <div className="info">
+      <div className="info enter">
         {p.branded &&
           (p.logoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -181,11 +195,10 @@ export default function BookingWidget(p: Props) {
           ) : null)}
         {p.hostName && <div className="muted">{p.hostName}</div>}
         <h1>{p.title}</h1>
-        <p className="muted">
-          {p.durationMin} minutes
-          <br />
-          {p.location}
-        </p>
+        <div className="ticket-meta">
+          <span className="stamp">{p.durationMin} min</span>
+          <span className="where">{p.location}</span>
+        </div>
         {!p.branded && <p className="tagline">{v.tagline}</p>}
         {p.personal?.note && (
           <blockquote className="host-note">
@@ -237,7 +250,8 @@ export default function BookingWidget(p: Props) {
               </div>
             </div>
             {formError && <div className="alert error">{formError}</div>}
-            <div className="days">
+            {weekStart && <div className="month-label">{weekStart.toFormat("LLLL yyyy")}</div>}
+            <div className="days enter-each" key={weekStart?.toISODate() ?? "wk"}>
               {days.map((d) => {
                 const key = d.toISODate()!;
                 const has = byDay.has(key);
@@ -254,11 +268,18 @@ export default function BookingWidget(p: Props) {
             {loadError && <div className="alert error">{loadError}</div>}
             {slots !== null && !loadError && byDay.size === 0 && <p className="muted">{C.empty}</p>}
             {day && byDay.get(day) && (
-              <div className="times">
-                {byDay.get(day)!.map((s) => (
-                  <button key={s} className="time" onClick={() => { setSlot(s); setStep("form"); setFormError(null); }}>
-                    {fmtTime(s)}
-                  </button>
+              <div key={day}>
+                {groupByPartOfDay(byDay.get(day)!, zone).map((g) => (
+                  <div className="time-group" key={g.label}>
+                    <div className="time-group-label">{g.label}</div>
+                    <div className="times enter-each">
+                      {g.slots.map((s) => (
+                        <button key={s} className="time" onClick={() => { setSlot(s); setStep("form"); setFormError(null); }}>
+                          {fmtTime(s)}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
                 ))}
               </div>
             )}
@@ -272,7 +293,7 @@ export default function BookingWidget(p: Props) {
         )}
 
         {step === "form" && slot && (
-          <form onSubmit={submit} className="stack">
+          <form onSubmit={submit} className="stack enter">
             <button type="button" className="linkbtn" onClick={() => setStep("pick")}>Back</button>
             <h2>{C.details}</h2>
             {formError && <div className="alert error">{formError}</div>}
@@ -336,7 +357,7 @@ export default function BookingWidget(p: Props) {
         )}
 
         {step === "done" && slot && result && (
-          <div className="stack">
+          <div className="stack enter">
             <div className="alert ok big">{C.done}</div>
             <p>
               <strong>{p.title}</strong>

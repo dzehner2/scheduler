@@ -25,6 +25,45 @@ export const FONTS = {
 } as const;
 
 export type FontId = keyof typeof FONTS;
+
+/** Body text faces. Each vibe pairs one with its display font. */
+export const BODY_FONTS = {
+  bricolage: { css: "var(--b-bricolage)", size: "16px" },
+  barlow: { css: "var(--b-barlow)", size: "17px" },
+  baloo: { css: "var(--b-baloo)", size: "17px" },
+  chakra: { css: "var(--b-chakra)", size: "16px" },
+  fraunces: { css: "var(--b-fraunces)", size: "16.5px" },
+  exo: { css: "var(--b-exo)", size: "16px" },
+  "plex-mono": { css: "var(--b-plex-mono)", size: "15px" },
+  courier: { css: "var(--b-courier)", size: "16px" },
+  crimson: { css: "var(--b-crimson)", size: "18.5px" },
+  josefin: { css: "var(--b-josefin)", size: "17px" },
+  garamond: { css: "var(--b-garamond)", size: "18.5px" },
+  kanit: { css: "var(--b-kanit)", size: "16px" },
+  quicksand: { css: "var(--b-quicksand)", size: "16.5px" },
+  varela: { css: "var(--b-varela)", size: "16px" },
+  "space-mono": { css: "var(--b-space-mono)", size: "15px" },
+} as const;
+export type BodyFontId = keyof typeof BODY_FONTS;
+
+/** Body face and entrance animation that suit each display font (used for AI designs too). */
+export const PAIRING: Record<FontId, { body: BodyFontId; enter: string }> = {
+  bungee: { body: "bricolage", enter: "rise" },
+  bangers: { body: "barlow", enter: "swoop" },
+  orbitron: { body: "exo", enter: "warp" },
+  fredoka: { body: "varela", enter: "settle" },
+  "press-start": { body: "plex-mono", enter: "boot" },
+  monoton: { body: "josefin", enter: "glide" },
+  "permanent-marker": { body: "kanit", enter: "pop" },
+  "special-elite": { body: "courier", enter: "typed" },
+  creepster: { body: "crimson", enter: "creep" },
+  pacifico: { body: "quicksand", enter: "bob" },
+  cinzel: { body: "garamond", enter: "unfurl" },
+  "luckiest-guy": { body: "baloo", enter: "splat" },
+  audiowide: { body: "space-mono", enter: "scan" },
+  righteous: { body: "fraunces", enter: "pop" },
+  "rubik-mono": { body: "kanit", enter: "pop" },
+};
 export const FONT_IDS = Object.keys(FONTS) as FontId[];
 
 // ---------- Patterns ----------
@@ -233,6 +272,9 @@ export function specStyle(spec: VibeSpec): Record<string, string> {
     "--led-glow": `${c.led}b3`,
     "--display": FONTS[spec.font]?.css ?? FONTS.bungee.css,
     "--display-transform": FONTS[spec.font]?.upper ? "uppercase" : "none",
+    "--body-font": BODY_FONTS[PAIRING[spec.font]?.body ?? "bricolage"].css,
+    "--body-size": BODY_FONTS[PAIRING[spec.font]?.body ?? "bricolage"].size,
+    "--enter": PAIRING[spec.font]?.enter ?? "rise",
     "--logo-color": logo,
     "--nav-bg": c.navBg,
     "--nav-text": navText,

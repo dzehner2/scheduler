@@ -16,7 +16,7 @@ export default async function Signup({ searchParams }: { searchParams: Promise<{
   return (
     <>
       <main className="container narrow">
-        <div className="card stack hero" style={{ marginTop: 56 }}>
+        <div className="card stack hero enter" style={{ marginTop: 56 }}>
           <Logo />
           <h1 style={{ marginTop: 18 }}>Want your own PlayDate?</h1>
           <p className="lead">

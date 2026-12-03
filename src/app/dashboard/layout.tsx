@@ -34,7 +34,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
         </div>
       </nav>
       <div className="workspace">
-      <main className="container">
+      <main className="container enter">
         {broken.length > 0 && (
           <div className="alert error">
             <strong>Booking is paused.</strong> These Google accounts need to be reconnected before anyone can book,

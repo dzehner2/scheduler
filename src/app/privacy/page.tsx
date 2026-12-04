@@ -2,7 +2,7 @@ import Footer from "@/components/Footer";
 import { LEGAL_UPDATED, siteOperator } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Privacy policy | PlayDate" };
+export const metadata = { title: "Privacy policy | Landline" };
 
 export default async function Privacy() {
   const { name, contact } = await siteOperator();
@@ -13,14 +13,14 @@ export default async function Privacy() {
           <h1>Privacy policy</h1>
           <p className="muted small">Last updated {LEGAL_UPDATED}</p>
           <p>
-            PlayDate is a small scheduling service operated by {name}. A few people have their own PlayDate account
-            and booking links. This policy explains what information PlayDate uses and why.
+            Landline is a small scheduling service operated by {name}. A few people have their own Landline account
+            and booking links. This policy explains what information Landline uses and why.
           </p>
 
           <h2>Information from Google accounts</h2>
           <p>
-            Each PlayDate user connects their own Google accounts. A user&apos;s calendar data is used only to run that
-            user&apos;s own booking pages, and is never shown to other users. For each connected account, PlayDate:
+            Each Landline user connects their own Google accounts. A user&apos;s calendar data is used only to run that
+            user&apos;s own booking pages, and is never shown to other users. For each connected account, Landline:
           </p>
           <ul>
             <li>reads the account&apos;s email address, to know which account is connected and to sign you in;</li>
@@ -29,12 +29,12 @@ export default async function Privacy() {
             <li>creates, and on cancellation deletes, booking events on the one calendar the owner picks for bookings.</li>
           </ul>
           <p>
-            Google access tokens are stored encrypted. PlayDate does not sell this information, share it with
+            Google access tokens are stored encrypted. Landline does not sell this information, share it with
             anyone, use it for advertising, or use it to train AI models. It is used only to show available times
             and record bookings.
           </p>
           <p>
-            PlayDate&apos;s use of information received from Google APIs adheres to the{" "}
+            Landline&apos;s use of information received from Google APIs adheres to the{" "}
             <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noreferrer">
               Google API Services User Data Policy
             </a>
@@ -49,19 +49,19 @@ export default async function Privacy() {
             not sold, shared with third parties, or used for marketing lists.
           </p>
 
-          <h2>PlayDate accounts</h2>
+          <h2>Landline accounts</h2>
           <p>
-            If you sign up, PlayDate stores your email, your PlayDate address, your settings, and, if you share it,
+            If you sign up, Landline stores your email, your Landline address, your settings, and, if you share it,
             your favorite show (used only to pick your page style). The operator can see account emails and how many
             links and bookings each account has, but not your calendars or booking details. You can delete your
             account at any time from Calendars and settings; this removes your connected accounts, links and booking
-            records from PlayDate.
+            records from Landline.
           </p>
 
           <h2>How you are feeling</h2>
           <p>
-            Some booking pages ask guests how they are feeling so PlayDate can suggest a small tip. That answer stays in the
-            guest&apos;s browser: it is never sent to PlayDate, saved, or shown to anyone.
+            Some booking pages ask guests how they are feeling so Landline can suggest a small tip. That answer stays in the
+            guest&apos;s browser: it is never sent to Landline, saved, or shown to anyone.
           </p>
           <p>
             Account holders can do a private daily check-in (energy, stress and mood on a 1 to 5 scale). It is stored
@@ -77,21 +77,21 @@ export default async function Privacy() {
 
           <h2>Footprint estimate</h2>
           <p>
-            To estimate PlayDate&apos;s energy use, it counts page views and requests per account per day. These are
+            To estimate Landline&apos;s energy use, it counts page views and requests per account per day. These are
             totals only, with no IP addresses or details about visitors.
           </p>
 
           <h2>Waitlist</h2>
           <p>
-            If you join the waitlist, PlayDate stores your name, email and, if you give it, what you would use
-            PlayDate for. It is used only to tell you when PlayDate opens up. It is not sold or shared, and you can
+            If you join the waitlist, Landline stores your name, email and, if you give it, what you would use
+            Landline for. It is used only to tell you when Landline opens up. It is not sold or shared, and you can
             ask to be removed at any time.
           </p>
 
           <h2>Service providers</h2>
           <p>
-            PlayDate runs on Vercel (hosting) and a Postgres database provider, and uses Google Calendar to check
-            availability and send invitations. If an account holder&apos;s favorite show isn&apos;t in PlayDate&apos;s
+            Landline runs on Vercel (hosting) and a Postgres database provider, and uses Google Calendar to check
+            availability and send invitations. If an account holder&apos;s favorite show isn&apos;t in Landline&apos;s
             collection of page styles, just the show&apos;s name is sent to Anthropic&apos;s Claude to design a new
             style; nothing else about the person is sent. These providers process data only to run the service.
           </p>
@@ -103,7 +103,7 @@ export default async function Privacy() {
             {contact ? <a href={`mailto:${contact}`}>{contact}</a> : name}.
           </p>
           <p>
-            You can disconnect a Google account in PlayDate at any time, which deletes its stored tokens and calendar
+            You can disconnect a Google account in Landline at any time, which deletes its stored tokens and calendar
             list. Access can also be revoked from{" "}
             <a href="https://myaccount.google.com/permissions" target="_blank" rel="noreferrer">
               your Google account permissions
@@ -114,7 +114,7 @@ export default async function Privacy() {
           <h2>Payments</h2>
           <p>
             Some booking links ask for payment through Stripe. When you press Pay, your email and a booking reference
-            are passed to Stripe so the checkout is filled in and the payment matches your booking. PlayDate never
+            are passed to Stripe so the checkout is filled in and the payment matches your booking. Landline never
             sees or stores card details; Stripe&apos;s privacy policy applies to the payment.
           </p>
 
@@ -126,7 +126,7 @@ export default async function Privacy() {
           </p>
 
           <h2>Cookies</h2>
-          <p>PlayDate uses one cookie to keep you signed in to your account. It does not use tracking or advertising cookies.</p>
+          <p>Landline uses one cookie to keep you signed in to your account. It does not use tracking or advertising cookies.</p>
 
           <h2>Contact</h2>
           <p>Questions about this policy: {contact ? <a href={`mailto:${contact}`}>{contact}</a> : name}.</p>

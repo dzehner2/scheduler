@@ -6,7 +6,7 @@ export default function Footer({ plain = false }: { plain?: boolean }) {
       <div className="footer-pill">
         {!plain && (
           <>
-            <Link href="/">PlayDate</Link> ·{" "}
+            <Link href="/">Landline</Link> ·{" "}
           </>
         )}
         <Link href="/privacy">Privacy</Link> · <Link href="/terms">Terms</Link> · <Link href="/footprint">Footprint</Link>

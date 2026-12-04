@@ -42,7 +42,7 @@ export default function BrandFields({ initial }: { initial: Brand }) {
       <div>
         <label htmlFor="theme">Style of the booking page</label>
         <select id="theme" name="theme" value={b.theme} onChange={set("theme")}>
-          <option value="playdate">PlayDate (1980s)</option>
+          <option value="playdate">Landline vibes (1980s and 90s)</option>
           <option value="brand">Company branding</option>
         </select>
         <div className="hint">Company branding uses your colors and logo, with plain business wording.</div>

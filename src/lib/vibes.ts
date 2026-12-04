@@ -52,10 +52,10 @@ export const VIBES: Record<VibeId, Vibe> = {
   mall: {
     id: "mall",
     name: "Mall Rat",
-    blurb: "Pastel confetti, chunky outlines and a clock-radio glow. The classic PlayDate look.",
+    blurb: "Pastel confetti, chunky outlines and a clock-radio glow. The classic Landline look.",
     tagline: "Like ringing the landline, minus the busy signal.",
     pick: "Pick a time to come over",
-    done: "It's a play date!",
+    done: "You're on the line!",
     swatch: ["#ff2e88", "#00a7a7", "#ffc926"],
   },
   "night-patrol": {

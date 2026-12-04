@@ -11,7 +11,7 @@ export default async function MyFootprint() {
   return (
     <>
       <h1>Your footprint</h1>
-      <p className="muted small">An estimate of the energy behind your PlayDate, and a simple way to give back.</p>
+      <p className="muted small">An estimate of the energy behind your Landline, and a simple way to give back.</p>
       <div className="card stack">
         <div className="stats">
           <div className="stat">
@@ -28,7 +28,7 @@ export default async function MyFootprint() {
           </div>
         </div>
         <p className="small muted" style={{ margin: 0 }}>
-          Your share includes 1/{r.users} of building and hosting PlayDate ({r.months}{" "}
+          Your share includes 1/{r.users} of building and hosting Landline ({r.months}{" "}
           {r.months === 1 ? "month" : "months"} so far). Whole app: {fmtKwh(r.total.kwh)}, {fmtKg(r.total.kgCo2)} CO2e.
         </p>
         <DonateBox cents={mine.cents} who="you" />

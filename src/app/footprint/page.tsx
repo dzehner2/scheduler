@@ -7,7 +7,7 @@ import { fmtKg, fmtKwh } from "@/lib/footprint";
 import { footprintReport } from "@/lib/usage";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "PlayDate footprint" };
+export const metadata: Metadata = { title: "Landline footprint" };
 
 export default async function PublicFootprint() {
   const r = await footprintReport();

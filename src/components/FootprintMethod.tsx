@@ -12,7 +12,7 @@ export default function FootprintMethod() {
       <table className="small">
         <tbody>
           <tr>
-            <td>Building PlayDate with an AI coding assistant</td>
+            <td>Building Landline with an AI coding assistant</td>
             <td>
               about {A.buildKwh} kWh (could be 1 to 10). Roughly 500 long requests at about 5 Wh each; a short chatbot
               answer is about 0.3 Wh (Epoch AI, 2025).
@@ -47,7 +47,7 @@ export default function FootprintMethod() {
       </table>
       <p className="small muted">
         Planting trees is not an exact offset: trees take years to grow and absorb carbon. {DONATE.name} plants one
-        tree for every dollar, which is a meaningful way to give back for the resources PlayDate uses. PlayDate never
+        tree for every dollar, which is a meaningful way to give back for the resources Landline uses. Landline never
         handles donations; the button goes straight to their site.
       </p>
     </div>

@@ -205,7 +205,7 @@ create index if not exists bookings_user_time on bookings (user_id, block_start_
 `;
 
 /**
- * Data created before PlayDate had multiple users belongs to the primary
+ * Data created before Landline had multiple users belongs to the primary
  * owner (first OWNER_EMAIL). Idempotent: does nothing once claimed.
  */
 async function claimSingleUserData(sql: Sql) {

@@ -15,7 +15,7 @@ export default async function Home() {
           <QuoteRotator />
           <p className="lead">
             Making plans used to be easy. You called each other&apos;s landline, or walked over and knocked on the door.{" "}
-            <strong>PlayDate is like that.</strong> Pick a time, and come on over.
+            <strong>Landline is like that.</strong> Pick a time, and come on over.
           </p>
           <div className="how">
             <div className="how-step">
@@ -33,7 +33,7 @@ export default async function Home() {
           </div>
           <div className="cta-row">
             <Link className="btn big" href="/signup">
-              Get your own PlayDate
+              Get your own Landline
             </Link>
             <Link className="btn secondary" href="/login">
               Sign in

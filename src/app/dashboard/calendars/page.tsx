@@ -50,7 +50,7 @@ export default async function Calendars({
       <h1>Calendars and settings</h1>
       {welcome && (
         <div className="alert ok">
-          Welcome to PlayDate! Three quick steps: check which calendars count as busy, add your name and time zone
+          Welcome to Landline! Three quick steps: check which calendars count as busy, add your name and time zone
           below, then create your first booking link under Booking links.
         </div>
       )}
@@ -130,7 +130,7 @@ export default async function Calendars({
 
       {!atRoot && (
         <form className="card stack" action={saveHandle}>
-          <h2>Your PlayDate address</h2>
+          <h2>Your Landline address</h2>
           <p className="muted small">
             Your booking links start with this. Changing it breaks links you have already shared.
           </p>
@@ -152,7 +152,7 @@ export default async function Calendars({
           ) : (
             <a href="/dashboard/welcome">Tell us your favorite &apos;80s or &apos;90s show</a>
           )}
-          {" "}Applies to your PlayDate-style links and this dashboard. Company-branded links keep their branding.
+          {" "}Applies to your Landline-style links and this dashboard. Company-branded links keep their branding.
         </p>
         <VibePicker current={(await resolveVibe(settings.vibe)).key} custom={settings.custom_vibe ? await resolveVibe(settings.custom_vibe) : null} />
       </div>
@@ -197,13 +197,13 @@ export default async function Calendars({
       </form>
       {me.role === "user" && (
         <form className="card stack" action={deleteMyAccount}>
-          <h2>Delete my PlayDate account</h2>
+          <h2>Delete my Landline account</h2>
           <p className="muted small">
-            Removes your connected Google accounts, booking links and booking records from PlayDate. Events already on
+            Removes your connected Google accounts, booking links and booking records from Landline. Events already on
             your Google Calendar stay there.
           </p>
           <div>
-            <ConfirmButton message="Delete your PlayDate account? This cannot be undone.">Delete my account</ConfirmButton>
+            <ConfirmButton message="Delete your Landline account? This cannot be undone.">Delete my account</ConfirmButton>
           </div>
         </form>
       )}

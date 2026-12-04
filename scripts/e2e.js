@@ -308,6 +308,16 @@ const set = (q) => fetch(`${FAKE}/__set?${q}`);
   const q1 = await homeVibe.textContent(".quote-line");
   await homeVibe.click("text=Another one");
   check((await homeVibe.textContent(".quote-line")) !== q1, "quote changes on demand");
+  // PLAY loads the real clip, and only then
+  const ytRequests = [];
+  homeVibe.on("request", (r) => { if (/youtube/.test(r.url())) ytRequests.push(r.url()); });
+  check((await homeVibe.locator(".vhs-player iframe").count()) === 0 && ytRequests.length === 0, "nothing loads from YouTube before PLAY");
+  await homeVibe.click(".vhs-play");
+  const src = await homeVibe.getAttribute(".vhs-player iframe", "src");
+  check(/^https:\/\/www\.youtube-nocookie\.com\/embed\/[A-Za-z0-9_-]{11}\?autoplay=1/.test(src || ""), `PLAY opens the clip in YouTube's privacy-enhanced player (${src})`);
+  check((await homeVibe.textContent(".quote-source")).includes("Watch on YouTube"), "playing clip credits its channel with a link");
+  await homeVibe.click("text=EJECT");
+  check((await homeVibe.locator(".vhs-player").count()) === 0 && (await homeVibe.locator(".quote-line").count()) === 1, "EJECT stops the clip and shows the quote again");
   await homeVibe.screenshot({ path: `${OUT}/shot-home-night.png` });
   const introVibe = await browser.newPage({ viewport: { width: 1100, height: 760 } });
   await introVibe.goto(`${APP}/intro`);

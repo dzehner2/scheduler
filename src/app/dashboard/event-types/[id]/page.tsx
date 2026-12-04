@@ -1,3 +1,4 @@
+import { DateTime } from "luxon";
 import { notFound } from "next/navigation";
 import BrandFields from "@/components/BrandFields";
 import ConfirmButton from "@/components/ConfirmButton";
@@ -54,6 +55,14 @@ const DEFAULTS: Omit<EventType, "id" | "user_id"> = {
   personal_goal: false,
   personal_walk: false,
   personalized: false,
+  payment_url: "",
+  payment_label: "",
+  payment_url_after: "",
+  payment_label_after: "",
+  payment_switch_at: null,
+  kind: "one_on_one",
+  group_start: null,
+  capacity: null,
 };
 
 export default async function EditEventType({
@@ -71,6 +80,8 @@ export default async function EditEventType({
   const t = existing ?? { ...DEFAULTS, id: 0, user_id: me.id };
   const sql = await db();
   const settings = await getSettings(me.id);
+  const groupLocal = t.group_start ? DateTime.fromJSDate(new Date(t.group_start), { zone: settings.time_zone }).toFormat("yyyy-LL-dd'T'HH:mm") : "";
+  const switchLocal = t.payment_switch_at ? DateTime.fromJSDate(new Date(t.payment_switch_at), { zone: settings.time_zone }).toISODate()! : "";
   const writable = await sql<{ account_id: number; google_id: string; summary: string; email: string }[]>`
     select c.account_id, c.google_id, c.summary, a.email from calendars c join accounts a on a.id = c.account_id
     where c.access_role in ('owner', 'writer') and a.user_id = ${me.id} order by a.created_at, (c.google_id = a.email) desc, c.summary`;
@@ -82,7 +93,7 @@ export default async function EditEventType({
     <>
       <h1>{existing ? "Edit booking link" : "New booking link"}</h1>
       {error && <div className="alert error">{error}</div>}
-      <form action={saveEventType} className="stack">
+      <form action={saveEventType} className="stack link-form">
         {existing && <input type="hidden" name="id" value={existing.id} />}
         <div className="card stack">
           <div className="grid2">
@@ -180,6 +191,60 @@ export default async function EditEventType({
         )}
 
         <div className="card stack">
+          <h2>Session type</h2>
+          <div>
+            <label htmlFor="kind">Type</label>
+            <select id="kind" name="kind" defaultValue={t.kind ?? "one_on_one"}>
+              <option value="one_on_one">One-on-one (guests pick from your weekly hours)</option>
+              <option value="group">Group session (one date and time, limited seats)</option>
+            </select>
+          </div>
+          <div className="group-fields grid2">
+            <div>
+              <label htmlFor="group_start">Date and time ({settings.time_zone})</label>
+              <input id="group_start" name="group_start" type="datetime-local" defaultValue={groupLocal} />
+            </div>
+            <div>
+              <label htmlFor="capacity">Seats</label>
+              <input id="capacity" name="capacity" type="number" min={1} max={100} defaultValue={t.capacity ?? 6} />
+              <div className="hint">Booking closes when every seat is taken. Each guest gets their own invite.</div>
+            </div>
+          </div>
+        </div>
+
+        <div className="card stack">
+          <h2>Payment (optional)</h2>
+          <p className="small muted" style={{ margin: 0 }}>
+            Paste a Stripe payment link. After booking, guests see a Pay button and the link is in their calendar
+            invite. Their email is pre-filled and the payment is tagged with the booking.
+          </p>
+          <div className="grid2">
+            <div>
+              <label htmlFor="payment_url">Payment link</label>
+              <input id="payment_url" name="payment_url" type="text" defaultValue={t.payment_url} placeholder="https://buy.stripe.com/..." />
+            </div>
+            <div>
+              <label htmlFor="payment_label">Price shown</label>
+              <input id="payment_label" name="payment_label" type="text" maxLength={20} defaultValue={t.payment_label} placeholder="$250" />
+            </div>
+            <div>
+              <label htmlFor="payment_switch_at">Price changes on (optional)</label>
+              <input id="payment_switch_at" name="payment_switch_at" type="date" defaultValue={switchLocal} />
+              <div className="hint">From the start of this day in {settings.time_zone}, the link below is used instead.</div>
+            </div>
+            <div />
+            <div>
+              <label htmlFor="payment_url_after">Payment link from then on</label>
+              <input id="payment_url_after" name="payment_url_after" type="text" defaultValue={t.payment_url_after} placeholder="https://buy.stripe.com/..." />
+            </div>
+            <div>
+              <label htmlFor="payment_label_after">Price shown from then on</label>
+              <input id="payment_label_after" name="payment_label_after" type="text" maxLength={20} defaultValue={t.payment_label_after} placeholder="$400" />
+            </div>
+          </div>
+        </div>
+
+        <div className="card stack weekly">
           <h2>When you are available</h2>
           <p className="muted small">
             Hours in your time zone. Anything on a checked calendar inside these hours still blocks the time.

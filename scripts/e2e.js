@@ -272,6 +272,71 @@ const set = (q) => fetch(`${FAKE}/__set?${q}`);
   await owner.waitForURL(/error=/);
   check((await owner.textContent("body")).includes("Site walk"), "cannot disconnect an account a link books onto");
 
+  // 10b2. Claude Power-Up: 1:1 link with a payment link that switches price, and a group session with seats
+  await owner.goto(`${APP}/dashboard/event-types/new`);
+  await owner.fill("#title", "Claude Power-Up (1:1)");
+  await owner.fill("#slug", "power-up");
+  await owner.fill("#duration_min", "90");
+  await owner.fill("#payment_url", "https://buy.stripe.com/test_launch250");
+  await owner.fill("#payment_label", "$250");
+  await owner.fill("#payment_switch_at", DateTime.now().setZone(TZ).toISODate()); // switched already: today
+  await owner.fill("#payment_url_after", "https://buy.stripe.com/test_regular400");
+  await owner.fill("#payment_label_after", "$400");
+  await owner.click("button:has-text('Save')");
+  await owner.waitForURL(/personalize\?new=1/);
+  await owner.click("text=Skip for now");
+  await owner.waitForURL(/event-types$/);
+  check((await owner.textContent("body")).includes("payment $250 then $400 from"), "link list shows the price and when it changes");
+  const wed = mon.plus({ days: 9 });
+  await owner.goto(`${APP}/dashboard/event-types/new`);
+  await owner.fill("#title", "Group Power-Up");
+  await owner.fill("#slug", "group-power-up");
+  await owner.fill("#duration_min", "90");
+  await owner.selectOption("#kind", "group");
+  check(await owner.locator(".weekly").isHidden(), "group sessions hide the weekly hours");
+  await owner.fill("#group_start", `${wed.toISODate()}T19:00`);
+  await owner.fill("#capacity", "2");
+  await owner.fill("#payment_url", "https://buy.stripe.com/test_seat79");
+  await owner.fill("#payment_label", "$79");
+  await owner.click("button:has-text('Save')");
+  await owner.waitForURL(/personalize\?new=1/);
+  await owner.click("text=Skip for now");
+  await owner.waitForURL(/event-types$/);
+  check((await owner.textContent("body")).includes("0 of 2 seats taken"), "link list shows seats taken");
+
+  const gpCtx = await browser.newContext({ timezoneId: TZ, viewport: { width: 1100, height: 760 } });
+  const gp = await gpCtx.newPage();
+  await gp.goto(`${APP}/group-power-up`);
+  await gp.waitForSelector(".group-pick");
+  check((await gp.textContent(".group-pick")).includes("2") && (await gp.textContent(".group-pick")).includes("of 2 seats left"), "group page shows seats left");
+  check((await gp.textContent(".group-date")).includes(wed.toFormat("LLLL d")), "group page shows the session date");
+  await gp.screenshot({ path: `${OUT}/shot-group.png` });
+  await gp.click("text=Reserve a seat");
+  await gp.fill("#name", "Gina Group");
+  await gp.fill("#email", "gina@g.test");
+  await gp.click("button.btn:not(.secondary):not(.linkbtn) >> nth=-1");
+  await gp.waitForSelector(".pay-box");
+  const payHref = await gp.getAttribute(".pay-box a", "href");
+  check(/buy\.stripe\.com\/test_seat79\?prefilled_email=gina%40g\.test&client_reference_id=[0-9a-f-]{36}/.test(payHref), `confirmation shows Pay $79 with email pre-filled and booking tagged`);
+  await gp.screenshot({ path: `${OUT}/shot-pay.png` });
+  const gStart = new Date(wed.set({ hour: 19 }).toMillis()).toISOString();
+  const seat = (name) => fetch(`${APP}/api/book`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ type: "group-power-up", start: gStart, name, email: `${name}@g.test` }) });
+  check((await seat("second")).status === 200, "second seat booked");
+  const third = await seat("third");
+  check(third.status === 409, "booking stops when every seat is taken");
+  await gp.goto(`${APP}/group-power-up`);
+  check((await gp.textContent("body")).includes("This session is full"), "full group session says so");
+  const evsG = await (await fetch(`${FAKE}/__events`)).json();
+  const groupEvents = Object.values(evsG).flat().filter((e) => (e.summary || "").startsWith("Group Power-Up with"));
+  check(groupEvents.length === 2 && groupEvents.every((e) => e.attendees.length === 1), "each guest gets their own invite (no shared guest list)");
+  check(groupEvents.every((e) => /Payment \(\$79\): https:\/\/buy\.stripe\.com/.test(e.description)), "invite includes the payment link");
+  const wedSlots = await (await fetch(`${APP}/api/slots?type=intro&start=${encodeURIComponent(wed.toUTC().toISO())}&end=${encodeURIComponent(wed.plus({ days: 1 }).toUTC().toISO())}`)).json();
+  check(!wedSlots.slots.map(local).includes("19:00") && !wedSlots.slots.map(local).includes("18:30"), "the group session blocks that time on other links");
+  // 1:1 price switch: switch date is today, so new bookings get the $400 link
+  const puSlots = (await (await fetch(`${APP}/api/slots?type=power-up&start=${encodeURIComponent(tue.toUTC().toISO())}&end=${encodeURIComponent(tue.plus({ days: 1 }).toUTC().toISO())}`)).json()).slots;
+  const pu = await (await fetch(`${APP}/api/book`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ type: "power-up", start: puSlots[puSlots.length - 1], name: "Paula", email: "paula@p.test" }) })).json();
+  check(pu.payment && pu.payment.label === "$400" && pu.payment.url.includes("test_regular400"), "after the switch date, new bookings get the regular price link");
+
   // 10c. Owner answers the favorite-show question; the whole site takes on the vibe
   await owner.goto(`${APP}/dashboard/welcome`);
   await owner.fill("#favorite_show", "DarkWing Duck");

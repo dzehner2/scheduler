@@ -1,11 +1,12 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { DateTime } from "luxon";
 import { redirect } from "next/navigation";
 import { ownsAccount, syncCalendars } from "@/lib/accounts";
 import { cancelBooking, getBooking } from "@/lib/booking";
 import { db } from "@/lib/db";
-import { isHex, RESERVED_SLUGS } from "@/lib/eventTypes";
+import { getSettings, isHex, RESERVED_SLUGS } from "@/lib/eventTypes";
 import { endSession, requireAdmin, requireUser } from "@/lib/session";
 import { validHandle } from "@/lib/users";
 import { customId, isVibe, matchVibe } from "@/lib/vibes";
@@ -116,7 +117,40 @@ export async function saveEventType(form: FormData) {
       if (e.hour * 60 + e.minute <= s.hour * 60 + s.minute) throw new Error("Each day's end time must be after its start time.");
       weekly[d] = [{ start, end }];
     }
-    if (Object.keys(weekly).length === 0) throw new Error("Choose at least one day you are available.");
+    const kind = form.get("kind") === "group" ? "group" : "one_on_one";
+    if (kind === "one_on_one" && Object.keys(weekly).length === 0) throw new Error("Choose at least one day you are available.");
+    const { time_zone: tz } = await getSettings(me.id);
+    let group_start: Date | null = null;
+    let capacity: number | null = null;
+    if (kind === "group") {
+      const local = DateTime.fromISO(String(form.get("group_start") ?? ""), { zone: tz });
+      if (!local.isValid) throw new Error("Pick the date and time of the group session.");
+      group_start = local.toJSDate();
+      capacity = int(form.get("capacity"), 1, 100, "Seats");
+    }
+    const httpsUrl = (key: string, label: string) => {
+      const v = String(form.get(key) ?? "").trim();
+      if (!v) return "";
+      if (!/^https:\/\/\S+$/.test(v) || v.length > 500) throw new Error(`${label} must start with https://`);
+      return v;
+    };
+    const payment_url = httpsUrl("payment_url", "The payment link");
+    const payment_url_after = httpsUrl("payment_url_after", "The later payment link");
+    const switchRaw = String(form.get("payment_switch_at") ?? "").trim();
+    let payment_switch_at: Date | null = null;
+    if (switchRaw) {
+      const d = DateTime.fromISO(switchRaw, { zone: tz }).startOf("day");
+      if (!d.isValid) throw new Error("The price change date is not valid.");
+      if (!payment_url_after) throw new Error("Add the payment link to use after the price change.");
+      payment_switch_at = d.toJSDate();
+    }
+    const payment = {
+      payment_url,
+      payment_label: String(form.get("payment_label") ?? "").trim().slice(0, 20),
+      payment_url_after,
+      payment_label_after: String(form.get("payment_label_after") ?? "").trim().slice(0, 20),
+      payment_switch_at,
+    };
     const location_type = String(form.get("location_type"));
     if (!["meet", "phone", "in_person", "custom"].includes(location_type)) throw new Error("Choose a location.");
     const capRaw = String(form.get("daily_cap") ?? "").trim();
@@ -184,6 +218,10 @@ export async function saveEventType(form: FormData) {
       booking_account_id,
       booking_calendar_id,
       extra_calendars: sql.json(extra_calendars as never),
+      ...payment,
+      kind,
+      group_start,
+      capacity,
     };
     if (!Number.isFinite(values.min_notice_min) || values.min_notice_min < 0 || values.min_notice_min > 60 * 24 * 30) {
       throw new Error("Minimum notice must be between 0 and 720 hours.");

@@ -8,6 +8,7 @@ import * as google from "./google";
 import { getSettings, locationLabel, rulesFor, type EventType } from "./eventTypes";
 import { blockedRange, isSlotAvailable } from "./slots";
 import { MAX_ANSWER, MAX_GOAL, sameAnswer } from "./personalize";
+import { paymentFor, personalizePaymentUrl } from "./eventTypes";
 
 export class BookingError extends Error {
   constructor(
@@ -162,6 +163,17 @@ export async function createBooking(t: EventType, startMs: number, input: GuestI
   return sql.begin(async (tx) => {
     await tx`select pg_advisory_xact_lock(${LOCK_KEY}, ${t.user_id})`; // per user
 
+    if (t.kind === "group") {
+      // Group session: one fixed time, limited seats. The host's own calendar
+      // is not checked; the session itself is what makes them busy.
+      if (!t.group_start || startMs !== new Date(t.group_start).getTime()) {
+        throw new BookingError("That session time is not available.", 409);
+      }
+      if (startMs <= deps.now()) throw new BookingError("This session has already started.", 409);
+      const [{ n }] = await tx<{ n: number }[]>`
+        select count(*)::int as n from bookings where status = 'confirmed' and event_type_id = ${t.id} and start_at = ${new Date(startMs)}`;
+      if (n >= (t.capacity ?? 1)) throw new BookingError("Sorry, the last seat was just taken.", 409);
+    } else {
     // Fresh check of every calendar, at the moment of booking.
     const dayStart = DateTime.fromMillis(startMs, { zone: settings.time_zone }).startOf("day");
     const busy = await deps.busyTime(t.user_id, Math.min(block.start, dayStart.toMillis()), Math.max(block.end, dayStart.plus({ days: 1 }).toMillis()));
@@ -190,10 +202,13 @@ export async function createBooking(t: EventType, startMs: number, input: GuestI
           : "Busy signal! Someone just grabbed that time. Please pick another.",
         409,
       );
+    }
 
     const id = randomUUID();
     const cancelToken = randomToken();
     const manageUrl = `${config.appUrl}/booking/${id}?t=${cancelToken}`;
+    const pay = paymentFor(t, new Date(deps.now()));
+    const payUrl = pay ? personalizePaymentUrl(pay.url, guest.email, id) : "";
     const description = [
       `Booked by ${guest.name} (${guest.email})`,
       guest.phone ? `Phone: ${guest.phone}` : "",
@@ -202,6 +217,7 @@ export async function createBooking(t: EventType, startMs: number, input: GuestI
       guest.walkOk ? "Up for a walking call" : "",
       guest.notes ? `\nNotes from ${guest.name}:\n${guest.notes}` : "",
       t.location_type === "custom" && t.location_detail ? `\n${t.location_detail}` : "",
+      payUrl ? `\nPayment${pay?.label ? ` (${pay.label})` : ""}: ${payUrl}` : "",
       `\nNeed to cancel or reschedule? ${manageUrl}`,
     ]
       .filter(Boolean)
@@ -292,3 +308,18 @@ export async function cancelBooking(b: BookingRow): Promise<void> {
 }
 
 export { locationLabel };
+
+/** Seats left in a group session (0 when full or past). */
+export async function groupSeatsLeft(t: EventType): Promise<number> {
+  if (t.kind !== "group" || !t.group_start || new Date(t.group_start).getTime() <= Date.now()) return 0;
+  const sql = await db();
+  const [{ n }] = await sql<{ n: number }[]>`
+    select count(*)::int as n from bookings where status = 'confirmed' and event_type_id = ${t.id} and start_at = ${new Date(t.group_start)}`;
+  return Math.max(0, (t.capacity ?? 1) - n);
+}
+
+/** Payment link for a specific booking, pre-filled for that guest. */
+export function paymentForBooking(t: EventType, b: Pick<BookingRow, "id" | "guest_email" | "created_at">) {
+  const pay = paymentFor(t, new Date(b.created_at));
+  return pay ? { url: personalizePaymentUrl(pay.url, b.guest_email, b.id), label: pay.label } : null;
+}

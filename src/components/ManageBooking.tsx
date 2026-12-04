@@ -11,6 +11,7 @@ interface Props {
   past: boolean;
   rebookPath: string | null;
   branded?: boolean;
+  payment?: { url: string; label: string } | null;
 }
 
 export default function ManageBooking(p: Props) {
@@ -45,6 +46,15 @@ export default function ManageBooking(p: Props) {
         {when} ({zone})
       </p>
       {error && <div className="alert error">{error}</div>}
+      {p.payment && !cancelled && !p.past && (
+        <div className="pay-box">
+          <strong>Payment{p.payment.label ? ` (${p.payment.label})` : ""}</strong>
+          <p className="small" style={{ margin: "4px 0 10px" }}>If you haven&apos;t paid yet, you can do it here.</p>
+          <a className="btn" href={p.payment.url} target="_blank" rel="noopener noreferrer">
+            Pay{p.payment.label ? ` ${p.payment.label}` : ""}
+          </a>
+        </div>
+      )}
       {cancelled ? (
         <>
           <div className="alert info">{p.branded ? "This meeting is cancelled." : "This play date is cancelled."}</div>

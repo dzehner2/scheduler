@@ -22,6 +22,8 @@ interface Props {
   /** Show the optional feeling question (on by default). */
   askFeeling?: boolean;
   /** Personal touches turned on by the link owner. */
+  /** Group session: one fixed time with limited seats. */
+  group?: { start: string; seatsLeft: number; capacity: number } | null;
   personal?: {
     note: string;
     common: { prompt: string; hostAnswer: string } | null;
@@ -78,7 +80,7 @@ export default function BookingWidget(p: Props) {
   const [step, setStep] = useState<Step>("pick");
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
-  const [result, setResult] = useState<{ id: string; token: string } | null>(null);
+  const [result, setResult] = useState<{ id: string; token: string; payment?: { url: string; label: string } | null } | null>(null);
   const [commonAnswer, setCommonAnswer] = useState("");
   const host = p.hostName || "your host";
   const [autoAdvance, setAutoAdvance] = useState(6);
@@ -116,7 +118,7 @@ export default function BookingWidget(p: Props) {
   }, [p.slug, p.handle]);
 
   useEffect(() => {
-    if (weekStart) load(weekStart);
+    if (weekStart && !p.group) load(weekStart);
   }, [weekStart, load]);
 
   const days = useMemo(() => {
@@ -236,7 +238,36 @@ export default function BookingWidget(p: Props) {
       </div>
 
       <div className="pick">
-        {step === "pick" && (
+        {step === "pick" && p.group && (
+          <div className="stack enter group-pick">
+            <h2 style={{ margin: 0 }}>{p.branded ? "Reserve your seat" : C.pick}</h2>
+            {formError && <div className="alert error">{formError}</div>}
+            <div className="group-when">
+              <div className="group-date">{DateTime.fromISO(p.group.start, { zone }).toFormat("cccc, LLLL d")}</div>
+              <div className="group-time">
+                {DateTime.fromISO(p.group.start, { zone }).toFormat("h:mm a")} ({zone})
+              </div>
+            </div>
+            {p.group.seatsLeft > 0 ? (
+              <>
+                <div className="spots">
+                  <span className="spots-count">{p.group.seatsLeft}</span>
+                  <span>
+                    of {p.group.capacity} {p.group.capacity === 1 ? "seat" : "seats"} left
+                  </span>
+                </div>
+                <div>
+                  <button className="btn big" onClick={() => { setSlot(p.group!.start); setStep("form"); setFormError(null); }}>
+                    Reserve a seat
+                  </button>
+                </div>
+              </>
+            ) : (
+              <div className="alert info">This session is full or has already happened.</div>
+            )}
+          </div>
+        )}
+        {step === "pick" && !p.group && (
           <>
             <div className="row spread" style={{ marginBottom: 12 }}>
               <h2 style={{ margin: 0 }}>{C.pick}</h2>
@@ -365,6 +396,18 @@ export default function BookingWidget(p: Props) {
               {fmtFull(slot)} ({zone})
             </p>
             <p className="muted">{C.doneNote}</p>
+            {result.payment && (
+              <div className="pay-box">
+                <strong>One more step: payment{result.payment.label ? ` (${result.payment.label})` : ""}</strong>
+                <p className="small" style={{ margin: "4px 0 10px" }}>
+                  Your {p.group ? "seat is" : "time is"} held. Paying completes your booking. The link is in your
+                  calendar invite too.
+                </p>
+                <a className="btn" href={result.payment.url} target="_blank" rel="noopener noreferrer">
+                  Pay{result.payment.label ? ` ${result.payment.label}` : ""}
+                </a>
+              </div>
+            )}
             <p className="small">
               Need to change it? <a href={`/booking/${result.id}?t=${result.token}`}>Cancel or reschedule</a>
             </p>

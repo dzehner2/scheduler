@@ -2,7 +2,8 @@ import Link from "next/link";
 import CopyLink from "@/components/CopyLink";
 import { config } from "@/lib/config";
 import { db } from "@/lib/db";
-import { listEventTypes, locationLabel } from "@/lib/eventTypes";
+import { getSettings, listEventTypes, locationLabel } from "@/lib/eventTypes";
+import { DateTime } from "luxon";
 import { requireUser } from "@/lib/session";
 import { isPrimaryOwner, linkPath } from "@/lib/users";
 
@@ -10,6 +11,13 @@ export default async function EventTypes({ searchParams }: { searchParams: Promi
   const { saved } = await searchParams;
   const me = await requireUser();
   const types = await listEventTypes(me.id);
+  const { time_zone: tz } = await getSettings(me.id);
+  const sqlSeats = await db();
+  const seatRows = await sqlSeats<{ event_type_id: number; n: number }[]>`
+    select b.event_type_id, count(*)::int as n from bookings b join event_types e on e.id = b.event_type_id
+    where e.user_id = ${me.id} and e.kind = 'group' and b.status = 'confirmed' and b.start_at = e.group_start
+    group by b.event_type_id`;
+  const seatsTaken = new Map(seatRows.map((r) => [r.event_type_id, r.n]));
   const handle = isPrimaryOwner(me) ? null : me.handle;
   const sql = await db();
   const cals = await sql<{ account_id: number; google_id: string; summary: string; email: string }[]>`
@@ -45,6 +53,13 @@ export default async function EventTypes({ searchParams }: { searchParams: Promi
                 {t.duration_min} min, {locationLabel(t)}
                 {t.daily_cap ? `, max ${t.daily_cap} per day` : ""}
                 {t.theme === "brand" && t.brand_name ? `, ${t.brand_name} branding` : ""}
+                {t.kind === "group" && t.group_start
+                  ? `, group session ${DateTime.fromJSDate(new Date(t.group_start), { zone: tz }).toFormat("ccc LLL d, h:mm a")}, ${seatsTaken.get(t.id) ?? 0} of ${t.capacity} seats taken`
+                  : ""}
+                {t.payment_url ? `, payment ${t.payment_label || "link"}` : ""}
+                {t.payment_switch_at && t.payment_url_after
+                  ? ` then ${t.payment_label_after || "new link"} from ${DateTime.fromJSDate(new Date(t.payment_switch_at), { zone: tz }).toFormat("LLL d")}`
+                  : ""}
               </div>
               {(t.extra_calendars ?? []).length > 0 && (
                 <div className="muted small">

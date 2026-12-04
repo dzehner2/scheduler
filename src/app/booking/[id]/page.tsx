@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import ManageBooking from "@/components/ManageBooking";
-import { getBooking, tokenMatches } from "@/lib/booking";
+import { getBooking, paymentForBooking, tokenMatches } from "@/lib/booking";
 import { linkPathFor } from "@/lib/users";
 import { brandingFor, brandStyle, getEventType, getSettings } from "@/lib/eventTypes";
 import { resolveVibe } from "@/lib/vibeResolve";
@@ -34,6 +34,7 @@ export default async function BookingPage({
         past={b.start_at < new Date()}
         rebookPath={type?.active ? await linkPathFor(type.user_id, type.slug) : null}
         branded={branded}
+        payment={type && b.status === "confirmed" ? paymentForBooking(type, b) : null}
       />
     </main>
     </div>

@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import BookingWidget from "@/components/BookingWidget";
 import Footer from "@/components/Footer";
 import { resolveVibe } from "@/lib/vibeResolve";
+import { groupSeatsLeft } from "@/lib/booking";
 import { recordUsage } from "@/lib/usage";
 import { brandingFor, brandStyle, getEventTypeBySlug, getSettings, locationLabel } from "@/lib/eventTypes";
 
@@ -21,6 +22,10 @@ export default async function BookPage({ handle, slug }: { handle: string | null
   const b = brandingFor(t);
   const branded = b.theme === "brand";
   const vibe = await resolveVibe(s.vibe);
+  const group =
+    t.kind === "group" && t.group_start
+      ? { start: new Date(t.group_start).toISOString(), seatsLeft: await groupSeatsLeft(t), capacity: t.capacity ?? 1 }
+      : null;
   return (
     <div
       className={branded ? "theme-brand" : `vibe-page ${vibe.className}`}
@@ -42,6 +47,7 @@ export default async function BookPage({ handle, slug }: { handle: string | null
           logoUrl={b.logoUrl}
           vibeCopy={branded ? undefined : { tagline: vibe.tagline, pick: vibe.pick, done: vibe.done }}
           askFeeling={t.personal_mood === true}
+          group={group}
           personal={{
             note: t.personal_note,
             common: t.personal_common && t.common_prompt && t.common_host_answer ? { prompt: t.common_prompt, hostAnswer: t.common_host_answer } : null,

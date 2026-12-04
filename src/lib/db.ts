@@ -93,6 +93,18 @@ alter table event_types add column if not exists personal_goal boolean not null 
 alter table event_types add column if not exists personal_walk boolean not null default false;
 alter table event_types add column if not exists personalized boolean not null default false;
 
+-- Payment link shown after booking (optional), with an optional later price from a set date
+alter table event_types add column if not exists payment_url text not null default '';
+alter table event_types add column if not exists payment_label text not null default '';
+alter table event_types add column if not exists payment_url_after text not null default '';
+alter table event_types add column if not exists payment_label_after text not null default '';
+alter table event_types add column if not exists payment_switch_at timestamptz;
+
+-- Group sessions: one fixed date and time with a seat limit
+alter table event_types add column if not exists kind text not null default 'one_on_one';
+alter table event_types add column if not exists group_start timestamptz;
+alter table event_types add column if not exists capacity int;
+
 create table if not exists waitlist (
   id serial primary key,
   name text not null,

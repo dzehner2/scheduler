@@ -167,8 +167,18 @@ export async function busyTime(userId: number, start: number, end: number): Prom
     where status = 'confirmed' and user_id = ${userId}
       and block_end_at > ${new Date(start)} and block_start_at < ${new Date(end)}`;
 
+  // Group sessions block the host's time on every other link, even before anyone books.
+  const groups = await sql<{ group_start: Date; duration_min: number; buffer_before_min: number; buffer_after_min: number }[]>`
+    select group_start, duration_min, buffer_before_min, buffer_after_min from event_types
+    where user_id = ${userId} and active and kind = 'group' and group_start is not null
+      and group_start < ${new Date(end)} and group_start + (duration_min || ' minutes')::interval > ${new Date(start)}`;
+
   return [
     ...results.flat(),
+    ...groups.map((g) => ({
+      start: g.group_start.getTime() - g.buffer_before_min * 60_000,
+      end: g.group_start.getTime() + (g.duration_min + g.buffer_after_min) * 60_000,
+    })),
     ...booked.map((b) => ({ start: b.block_start_at.getTime(), end: b.block_end_at.getTime() })),
   ];
 }

@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { CalendarUnavailableError } from "@/lib/accounts";
-import { BookingError, createBooking } from "@/lib/booking";
+import { BookingError, createBooking, paymentForBooking } from "@/lib/booking";
 import { getEventTypeBySlug } from "@/lib/eventTypes";
 import { recordUsage } from "@/lib/usage";
 
@@ -30,7 +30,7 @@ export async function POST(req: NextRequest) {
       meetingGoal: String(body.meetingGoal ?? ""),
       walkOk: body.walkOk === true,
     });
-    return NextResponse.json({ id: b.id, token: b.cancel_token });
+    return NextResponse.json({ id: b.id, token: b.cancel_token, payment: paymentForBooking(t, b) });
   } catch (err) {
     if (err instanceof BookingError) return NextResponse.json({ error: err.message }, { status: err.status });
     console.error("Booking failed", err);

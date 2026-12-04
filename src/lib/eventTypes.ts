@@ -44,6 +44,42 @@ export interface EventType {
   personal_walk: boolean;
   /** True once the owner has visited the "Make it personal" screen. */
   personalized: boolean;
+  // Payment (optional): a link shown after booking; switches to the "after" link from payment_switch_at
+  payment_url: string;
+  payment_label: string;
+  payment_url_after: string;
+  payment_label_after: string;
+  payment_switch_at: Date | null;
+  // Group sessions
+  kind: "one_on_one" | "group";
+  group_start: Date | null;
+  capacity: number | null;
+}
+
+/** The payment link that applies right now, if any. */
+export function paymentFor(t: Pick<EventType, "payment_url" | "payment_label" | "payment_url_after" | "payment_label_after" | "payment_switch_at">, now = new Date()): { url: string; label: string } | null {
+  const after = t.payment_switch_at && now >= new Date(t.payment_switch_at) && t.payment_url_after;
+  const url = after ? t.payment_url_after : t.payment_url;
+  const label = after ? t.payment_label_after : t.payment_label;
+  return url ? { url, label } : null;
+}
+
+/**
+ * Add the guest's email and the booking id to a Stripe payment link, so the
+ * checkout is pre-filled and the payment can be matched to the booking.
+ */
+export function personalizePaymentUrl(url: string, email: string, bookingId: string): string {
+  try {
+    const u = new URL(url);
+    if (u.protocol !== "https:") return url;
+    if (u.hostname === "buy.stripe.com") {
+      u.searchParams.set("prefilled_email", email);
+      u.searchParams.set("client_reference_id", bookingId);
+    }
+    return u.toString();
+  } catch {
+    return url;
+  }
 }
 
 export interface CalendarRef {

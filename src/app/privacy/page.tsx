@@ -111,6 +111,13 @@ export default async function Privacy() {
             .
           </p>
 
+          <h2>Payments</h2>
+          <p>
+            Some booking links ask for payment through Stripe. When you press Pay, your email and a booking reference
+            are passed to Stripe so the checkout is filled in and the payment matches your booking. PlayDate never
+            sees or stores card details; Stripe&apos;s privacy policy applies to the payment.
+          </p>
+
           <h2>Movie clips</h2>
           <p>
             The homepage can play short movie clips from YouTube. Nothing is loaded from YouTube until you press PLAY,

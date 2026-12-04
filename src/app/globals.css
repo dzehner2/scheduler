@@ -763,3 +763,14 @@ body, .vibe-page { background-repeat: var(--page-repeat, repeat); background-pos
   100% { opacity: 1; transform: none; filter: none; }
 }
 .host-note { margin-bottom: 14px; }
+
+/* VHS PLAY: the real clip in the tape window */
+.vhs-play {
+  font: inherit; color: var(--led); background: none; border: 1px solid currentColor; border-radius: 3px;
+  padding: 1px 8px; cursor: pointer; letter-spacing: 0.08em; text-shadow: 0 0 6px var(--led-glow);
+}
+.vhs-play:hover { background: color-mix(in srgb, var(--led) 18%, transparent); }
+.vhs-player { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 4px; overflow: hidden; background: #000; animation: vhs-in 0.5s steps(5, end) both; }
+.vhs-player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.quote-source a { color: var(--led); }
+@media (prefers-reduced-motion: reduce) { .vhs-player { animation: none; } }

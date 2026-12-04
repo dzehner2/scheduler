@@ -1,15 +1,56 @@
-/** Short, famous lines from 80s movies and cartoons, credited. Calling and visiting lines first. */
-export const QUOTES: { line: string; source: string }[] = [
-  { line: "E.T. phone home.", source: "E.T. the Extra-Terrestrial (1982)" },
-  { line: "Who you gonna call?", source: "Ghostbusters (1984)" },
-  { line: "Hey, you guys!", source: "The Goonies (1985)" },
-  { line: "Roads? Where we're going, we don't need roads.", source: "Back to the Future (1985)" },
-  { line: "Life moves pretty fast. If you don't stop and look around once in a while, you could miss it.", source: "Ferris Bueller's Day Off (1986)" },
-  { line: "Be excellent to each other.", source: "Bill & Ted's Excellent Adventure (1989)" },
-  { line: "Wax on, wax off.", source: "The Karate Kid (1984)" },
-  { line: "Knowing is half the battle.", source: "G.I. Joe (1985)" },
-  { line: "Nobody puts Baby in a corner.", source: "Dirty Dancing (1987)" },
-  { line: "I'll be back.", source: "The Terminator (1984)" },
-  { line: "Great Scott!", source: "Back to the Future (1985)" },
-  { line: "By the power of Grayskull!", source: "He-Man and the Masters of the Universe (1983)" },
+/**
+ * Short, famous lines from 80s movies, credited, each with an official YouTube
+ * clip (verified embeddable via YouTube oEmbed). Clips load only when a
+ * visitor presses PLAY, through YouTube's privacy-enhanced (no-cookie) player.
+ */
+export interface Quote {
+  line: string;
+  source: string;
+  clip: { id: string; title: string; channel: string };
+}
+
+export const QUOTES: Quote[] = [
+  {
+    line: "E.T. phone home.",
+    source: "E.T. the Extra-Terrestrial (1982)",
+    clip: { id: "6xZif3WmG7I", title: "E.T. Phone Home - E.T.: The Extra-Terrestrial (4/10) Movie CLIP (1982) HD", channel: "Movieclips" },
+  },
+  {
+    line: "Who you gonna call?",
+    source: "Ghostbusters (1984)",
+    clip: { id: "Fe93CLbHjxQ", title: "Ray Parker Jr. - Ghostbusters (Official HD Video)", channel: "RayParkerJuniorVEVO" },
+  },
+  {
+    line: "Roads? Where we're going, we don't need roads.",
+    source: "Back to the Future (1985)",
+    clip: { id: "fCjsUxbNmIs", title: "Back to the Future Part 2 (1/12) Movie CLIP - We Don't Need Roads (1989) HD", channel: "Movieclips" },
+  },
+  {
+    line: "Life moves pretty fast. If you don't stop and look around once in a while, you could miss it.",
+    source: "Ferris Bueller's Day Off (1986)",
+    clip: { id: "UadgsrNyDCE", title: "Ferris Bueller's Day Off #4 Movie CLIP - Life Moves Pretty Fast (1986) HD", channel: "MovieclipsPROMO" },
+  },
+  {
+    line: "Wax on, wax off.",
+    source: "The Karate Kid (1984)",
+    clip: { id: "-P11Bcpyw4g", title: "The Karate Kid (1984) - Wax On, Wax Off Scene", channel: "Movieclips" },
+  },
+  {
+    line: "Nobody puts Baby in a corner.",
+    source: "Dirty Dancing (1987)",
+    clip: { id: "ypKSbnYOrwE", title: "Nobody Puts Baby in a Corner - Dirty Dancing (11/12) Movie CLIP (1987) HD", channel: "Movieclips" },
+  },
+  {
+    line: "I'll be back.",
+    source: "The Terminator (1984)",
+    clip: { id: "nqWCUWNn5As", title: "Terminator (1984) | I'll Be Back", channel: "Amazon MGM Studios" },
+  },
+  {
+    line: "Great Scott!",
+    source: "Back to the Future (1985)",
+    clip: { id: "BDuZqYeNiOA", title: "Back to the Future (1985) - 1.21 Gigawatts Scene", channel: "Movieclips" },
+  },
 ];
+
+/** YouTube video IDs are 11 characters of letters, digits, - and _. */
+export const isVideoId = (id: string) => /^[A-Za-z0-9_-]{11}$/.test(id);

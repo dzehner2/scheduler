@@ -73,7 +73,7 @@ const bVarela = Varela_Round({ weight: "400", subsets: ["latin"], variable: "--b
 const bSpaceMono = Space_Mono({ weight: ["400", "700"], subsets: ["latin"], variable: "--b-space-mono", preload: false });
 
 export const metadata: Metadata = {
-  title: "PlayDate",
+  title: "Landline",
   robots: { index: false, follow: false },
 };
 

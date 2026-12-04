@@ -3,7 +3,7 @@ import BookPage, { bookPageTitle } from "@/components/BookPage";
 
 export const dynamic = "force-dynamic";
 
-// /handle/link: a booking link belonging to a PlayDate user.
+// /handle/link: a booking link belonging to a Landline user.
 type Props = { params: Promise<{ slug: string; link: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

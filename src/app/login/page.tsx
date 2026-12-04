@@ -17,7 +17,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
           Sign in with Google
         </a>
         <p className="small muted">
-          New here? <a href="/signup">Get your own PlayDate</a>
+          New here? <a href="/signup">Get your own Landline</a>
         </p>
       </div>
     </main>

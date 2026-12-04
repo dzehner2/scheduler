@@ -1,4 +1,4 @@
-# PlayDate setup
+# Landline setup
 
 About 30 minutes, start to finish. You need a Google account, a GitHub account (you already have this repo), and a free Vercel account.
 
@@ -13,11 +13,11 @@ The app has three parts:
 ## 1. Google Cloud OAuth client
 
 1. Go to https://console.cloud.google.com/ and sign in with your main Google account.
-2. At the top, click the project picker, then **New project**. Name it `PlayDate` and click **Create**. Make sure it is selected.
+2. At the top, click the project picker, then **New project**. Name it `Landline` and click **Create**. Make sure it is selected.
 3. Open **APIs and Services > Library**, search for **Google Calendar API**, and click **Enable**.
 4. Open **APIs and Services > OAuth consent screen** (on newer consoles this is **Google Auth Platform > Branding**).
    - User type: **External** (choose Internal only if every account you will connect is in the same Google Workspace).
-   - App name: `PlayDate`. Support email and developer contact: your email.
+   - App name: `Landline`. Support email and developer contact: your email.
    - Save.
 5. Under **Data access** (or **Scopes**), add these scopes:
    - `.../auth/calendar.readonly`
@@ -25,9 +25,9 @@ The app has three parts:
    - `openid` and `.../auth/userinfo.email`
 6. Under **Audience**, the app must end up **In production** (you will publish in step 3, once your privacy and terms pages are live).
    - Do not skip this. In "Testing" status, Google expires your sign-in every 7 days and the booking page will pause.
-   - Google will not review it for a personal app. When you sign in you will see "Google hasn't verified this app". Click **Advanced**, then **Go to PlayDate (unsafe)**. This is expected for an app only you use.
+   - Google will not review it for a personal app. When you sign in you will see "Google hasn't verified this app". Click **Advanced**, then **Go to Landline (unsafe)**. This is expected for an app only you use.
 7. Open **APIs and Services > Credentials > Create credentials > OAuth client ID**.
-   - Application type: **Web application**. Name: `PlayDate`.
+   - Application type: **Web application**. Name: `Landline`.
    - Authorized redirect URIs: add `http://localhost:3000/api/auth/callback` now. You will add the Vercel address in step 3.
    - Click **Create** and copy the **Client ID** and **Client secret**.
 
@@ -45,7 +45,7 @@ The app has three parts:
    | `OWNER_EMAIL` | the Google address you will sign in with. Several are allowed, separated by commas. |
    | `APP_URL` | your Vercel address, for example `https://playdate-dan.vercel.app` (no trailing slash) |
    | `CONTACT_EMAIL` | the email to show on the privacy policy and terms pages (Google requires a contact) |
-   | `ANTHROPIC_API_KEY` | optional: an Anthropic API key from console.anthropic.com. When someone's favorite show isn't one of the built-in vibes, PlayDate asks Claude to design a new one (about 2 to 5 cents per new show, saved and reused). Without it, people pick the closest built-in vibe instead. |
+   | `ANTHROPIC_API_KEY` | optional: an Anthropic API key from console.anthropic.com. When someone's favorite show isn't one of the built-in vibes, Landline asks Claude to design a new one (about 2 to 5 cents per new show, saved and reused). Without it, people pick the closest built-in vibe instead. |
    | `COFFEE_URL` | optional: your tip page, for example `https://ko-fi.com/yourname`. Shows a Buy me a coffee button on `/signup`. |
 
 4. Open **Deployments**, click the three dots on the latest one, and choose **Redeploy**.

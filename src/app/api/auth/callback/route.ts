@@ -46,7 +46,7 @@ export async function GET(req: NextRequest) {
         throw err;
       }
       if (!user) {
-        return fail(`There is no PlayDate account for ${email}. Sign up first, or sign in with the account you signed up with.`);
+        return fail(`There is no Landline account for ${email}. Sign up first, or sign in with the account you signed up with.`);
       }
       await saveAccount(user.id, email, tokens);
       await startSession(email);

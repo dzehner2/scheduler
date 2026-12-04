@@ -29,7 +29,7 @@ const set = (q) => fetch(`${FAKE}/__set?${q}`);
   const intruder = await browser.newPage();
   await set("email=someone@else.test");
   await intruder.goto(`${APP}/api/auth/google?mode=login`);
-  check((await intruder.textContent("body")).includes("no PlayDate account"), "Google account without a PlayDate account is refused");
+  check((await intruder.textContent("body")).includes("no Landline account"), "Google account without a Landline account is refused");
 
   // 2. Calendars page; connect a second account
   await owner.goto(`${APP}/dashboard/calendars`);
@@ -94,7 +94,7 @@ const set = (q) => fetch(`${FAKE}/__set?${q}`);
   await cs.waitForSelector(".day");
   const csText = await cs.textContent("body");
   check(csText.includes("CedarStone Design & Build"), "branded page shows company name");
-  check(!/landline|busy signal|rewind|PlayDate/i.test(csText), "branded page has no PlayDate 80s wording");
+  check(!/landline|busy signal|rewind|Landline/i.test(csText), "branded page has no Landline 80s wording");
   check((await cs.locator(".feel").count()) === 0, "feeling question is off for a link where it was turned off");
   check(!csText.includes("\u2014"), "branded page has no em dashes");
   const bg = await cs.evaluate(() => getComputedStyle(document.querySelector(".theme-brand")).backgroundColor);
@@ -104,7 +104,7 @@ const set = (q) => fetch(`${FAKE}/__set?${q}`);
   await cs.screenshot({ path: `${OUT}/shot-cedarstone.png` });
   const pd = await browser.newPage();
   await pd.goto(`${APP}/intro`);
-  check((await pd.textContent("body")).includes("landline"), "other links keep the PlayDate look");
+  check((await pd.textContent("body")).includes("landline"), "other links keep the Landline look");
 
   // 4. Seed conflicts on two different accounts, a week out (Monday)
   let mon = DateTime.now().setZone(TZ).startOf("day").plus({ days: 3 });
@@ -174,7 +174,7 @@ const set = (q) => fetch(`${FAKE}/__set?${q}`);
   await guest.check("input[name=walkOk]");
   await guest.screenshot({ path: `${OUT}/shot-guest-personal.png` });
   await guest.click("text=Lock it in");
-  await guest.waitForSelector("text=It's a play date!");
+  await guest.waitForSelector("text=You're on the line!");
   await guest.screenshot({ path: `${OUT}/shot-confirmed.png` });
   check(true, "guest booking confirmed");
   check(sentBodies.length > 0 && !sentBodies.some((b) => /stressed|feel/i.test(b)), "guest's feeling is never sent to the server");
@@ -220,7 +220,7 @@ const set = (q) => fetch(`${FAKE}/__set?${q}`);
   // 9. Guest cancels via the manage link
   await guest.click("text=Cancel or reschedule");
   await guest.click("text=Cancel meeting");
-  await guest.waitForSelector("text=This play date is cancelled.");
+  await guest.waitForSelector("text=This meeting is cancelled.");
   const evs2 = await (await fetch(`${FAKE}/__events`)).json();
   check(!(evs2["dan@work.test"] || []).some((e) => e.summary === "Intro call with Riley Retailer"), "cancel deletes the Google event");
   check((await slotsFor()).body.slots.map(local).includes("09:00"), "cancelled time is offered again");
@@ -395,7 +395,7 @@ const set = (q) => fetch(`${FAKE}/__set?${q}`);
   await csStill.goto(`${APP}/cedarstone`);
   check(await csStill.locator(".theme-brand").count() === 1 && !/Signal|moment/i.test(await csStill.textContent("body")), "CedarStone link keeps its company branding");
 
-  // 10d. A second person signs up (early spot) and gets a fully separate PlayDate
+  // 10d. A second person signs up (early spot) and gets a fully separate Landline
   await set("email=jordan@x.test");
   const jctx = await browser.newContext({ viewport: { width: 1200, height: 900 } });
   const jp = await jctx.newPage();
@@ -405,7 +405,7 @@ const set = (q) => fetch(`${FAKE}/__set?${q}`);
   await jp.click("text=Sign up with Google");
   await jp.waitForURL(/dashboard\/welcome/);
   check(true, "new user lands on the favorite-show question");
-  // A show no built-in vibe fits: PlayDate designs a new one with Claude
+  // A show no built-in vibe fits: Landline designs a new one with Claude
   await jp.fill("#favorite_show", "Pinwheel Pals");
   await jp.click("text=Show me my vibe");
   await jp.waitForURL(/step=vibe&outcome=designed/, { timeout: 60000 });
@@ -501,7 +501,7 @@ const set = (q) => fetch(`${FAKE}/__set?${q}`);
   check((await lp.textContent("body")).includes("spots just filled up"), "direct sign-up is refused when spots are full");
   check((await lp.locator("#wl-name").count()) === 1, "full sign-up page shows the waitlist form");
   await lp.goto(`${APP}/api/auth/google?mode=login`);
-  check((await lp.textContent("body")).includes("no PlayDate account"), "unknown Google account cannot sign in");
+  check((await lp.textContent("body")).includes("no Landline account"), "unknown Google account cannot sign in");
 
   // 11. Waitlist sign-up
   const visitor = await browser.newPage();

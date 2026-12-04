@@ -57,7 +57,7 @@ export default function ManageBooking(p: Props) {
       )}
       {cancelled ? (
         <>
-          <div className="alert info">{p.branded ? "This meeting is cancelled." : "This play date is cancelled."}</div>
+          <div className="alert info">This meeting is cancelled.</div>
           {p.rebookPath && <a className="btn" href={p.rebookPath}>Book a new time</a>}
         </>
       ) : p.past ? (

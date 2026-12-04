@@ -1,5 +1,5 @@
 /**
- * PlayDate's estimated energy and carbon footprint, and a suggested donation.
+ * Landline's estimated energy and carbon footprint, and a suggested donation.
  *
  * Nobody publishes exact per-app energy data (not Vercel, not Neon, not the AI
  * provider used to build it), so every number here is an ESTIMATE built from
@@ -9,7 +9,7 @@
 
 export const ASSUMPTIONS = {
   /**
-   * Building PlayDate with an AI coding assistant: roughly 500 long requests
+   * Building Landline with an AI coding assistant: roughly 500 long requests
    * at about 5 Wh each with large context, plus test runs. Published estimates
    * for a single short chatbot answer are around 0.3 Wh (Epoch AI, 2025); long
    * coding requests use far more. Uncertainty is wide: 1 to 10 kWh.

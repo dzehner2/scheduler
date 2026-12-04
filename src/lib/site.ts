@@ -2,7 +2,7 @@ import { getSettings } from "./eventTypes";
 import { primaryOwnerId } from "./users";
 import { fromBuiltIn, resolveVibe, type ResolvedVibe } from "./vibeResolve";
 
-/** Who runs this PlayDate, for the public homepage and legal pages. */
+/** Who runs this Landline, for the public homepage and legal pages. */
 export async function siteOperator(): Promise<{ name: string; contact: string | null }> {
   let name = "";
   try {

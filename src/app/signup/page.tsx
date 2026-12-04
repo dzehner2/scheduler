@@ -5,7 +5,7 @@ import WaitlistForm from "@/components/WaitlistForm";
 import { signupLimit, spotsLeft } from "@/lib/users";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Get your own PlayDate" };
+export const metadata: Metadata = { title: "Get your own Landline" };
 
 export default async function Signup({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const { error } = await searchParams;
@@ -18,9 +18,9 @@ export default async function Signup({ searchParams }: { searchParams: Promise<{
       <main className="container narrow">
         <div className="card stack hero enter" style={{ marginTop: 56 }}>
           <Logo />
-          <h1 style={{ marginTop: 18 }}>Want your own PlayDate?</h1>
+          <h1 style={{ marginTop: 18 }}>Want your own Landline?</h1>
           <p className="lead">
-            Back in the day you just called the landline or knocked on the door. PlayDate brings that back: one link,
+            Back in the day you just called the landline or knocked on the door. Landline brings that back: one link,
             every calendar checked, no double bookings.
           </p>
           {error && <div className="alert error">{error}</div>}
@@ -34,8 +34,8 @@ export default async function Signup({ searchParams }: { searchParams: Promise<{
                 </span>
               </div>
               <p className="small muted">
-                You sign in with Google and let PlayDate check your calendars for busy times. Google will say the app
-                is not verified yet; that is expected for a small app. Click Advanced, then Go to PlayDate.
+                You sign in with Google and let Landline check your calendars for busy times. Google will say the app
+                is not verified yet; that is expected for a small app. Click Advanced, then Go to Landline.
               </p>
               <div>
                 <a className="btn" href="/api/auth/google?mode=signup">

@@ -73,7 +73,7 @@ export default async function Users({ searchParams }: { searchParams: Promise<{ 
                   {r.role === "user" && (
                     <form action={removeUser}>
                       <input type="hidden" name="id" value={r.id} />
-                      <ConfirmButton message={`Remove ${r.email}? Their links stop working and their PlayDate data is deleted. Events already on their Google Calendar stay.`}>
+                      <ConfirmButton message={`Remove ${r.email}? Their links stop working and their Landline data is deleted. Events already on their Google Calendar stay.`}>
                         Remove
                       </ConfirmButton>
                     </form>

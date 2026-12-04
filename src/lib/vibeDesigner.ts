@@ -35,7 +35,7 @@ const DesignSchema = z.object({
 
 type Design = z.infer<typeof DesignSchema>;
 
-const SYSTEM = `You design page styles ("vibes") for PlayDate, a playful booking app with an 80s and 90s TV theme.
+const SYSTEM = `You design page styles ("vibes") for Landline, a playful booking app with an 80s and 90s TV theme.
 
 Given someone's favorite TV show or cartoon, design an ORIGINAL look that captures that show's feel: its era, genre, mood, signature colors, typography style and textures.
 

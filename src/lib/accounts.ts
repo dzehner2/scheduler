@@ -59,7 +59,7 @@ async function markError(id: number, message: string) {
   await sql`update accounts set status = 'error', last_error = ${message} where id = ${id}`;
 }
 
-/** True if the Google account belongs to this PlayDate user. */
+/** True if the Google account belongs to this Landline user. */
 export async function ownsAccount(userId: number, accountId: number): Promise<boolean> {
   const sql = await db();
   const [r] = await sql`select 1 from accounts where id = ${accountId} and user_id = ${userId}`;

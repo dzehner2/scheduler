@@ -35,7 +35,7 @@ export default function WaitlistForm({ coffeeUrl }: { coffeeUrl: string | null }
         {coffeeUrl && (
           <div className="card stack coffee" style={{ marginBottom: 0 }}>
             <h2>Thanks for waiting by the phone</h2>
-            <p>PlayDate is free. If you want to help it open up sooner, you can buy the maker a coffee.</p>
+            <p>Landline is free. If you want to help it open up sooner, you can buy the maker a coffee.</p>
             <div>
               <a className="btn coffee-btn" href={coffeeUrl} target="_blank" rel="noopener noreferrer">
                 Buy me a coffee

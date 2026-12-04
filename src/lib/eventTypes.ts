@@ -131,7 +131,7 @@ export function brandingFor(t: EventType): Branding {
   };
 }
 
-/** CSS custom properties for a branded page. Empty for the PlayDate look. */
+/** CSS custom properties for a branded page. Empty for the Landline look. */
 export function brandStyle(b: Branding): Record<string, string> {
   if (b.theme !== "brand") return {};
   return {

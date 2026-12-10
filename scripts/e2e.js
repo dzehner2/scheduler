@@ -139,6 +139,20 @@ const set = (q) => fetch(`${FAKE}/__set?${q}`);
   check(times.includes("14:00"), "14:00 open");
   check(times.length > 0, "ignored holiday calendar does not block the day");
 
+  // 4b. All-day events (a daily weather entry) and events marked Free don't block
+  await fetch(`${FAKE}/__seed`, {
+    method: "POST",
+    body: JSON.stringify({ calendarId: "dan@work.test", start: mon.toISODate(), end: mon.plus({ days: 1 }).toISODate(), summary: "PM Light Rain, high of 47F", allDay: true }),
+  });
+  await fetch(`${FAKE}/__seed`, {
+    method: "POST",
+    body: JSON.stringify({ calendarId: "dan@work.test", start: t("15:00").toISO(), end: t("16:00").toISO(), summary: "FYI only", transparency: "transparent" }),
+  });
+  const allDayTimes = (await slotsFor()).body.slots.map(local);
+  check(allDayTimes.includes("09:00") && allDayTimes.includes("14:00"), "an all-day weather event does not block the day");
+  check(allDayTimes.includes("15:00"), "an event marked Free does not block its time");
+  check(!allDayTimes.includes("10:00") && !allDayTimes.includes("13:00"), "timed events still block with an all-day event present");
+
   // 5. Guest books in their own time zone (New York)
   const guestCtx = await browser.newContext({ timezoneId: "America/New_York", viewport: { width: 1100, height: 800 } });
   const guest = await guestCtx.newPage();

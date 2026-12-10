@@ -46,8 +46,9 @@ http
       return json(res, 200, { nextEmail, failFreeBusyFor });
     }
     if (p === "/__seed" && req.method === "POST") {
-      const { calendarId, start, end, summary } = JSON.parse(await read(req));
-      (events[calendarId] ||= []).push({ id: `seed${seq++}`, start, end, summary });
+      // allDay: true seeds an all-day event (start/end are then dates like 2026-12-10).
+      const { calendarId, start, end, summary, allDay, transparency } = JSON.parse(await read(req));
+      (events[calendarId] ||= []).push({ id: `seed${seq++}`, start, end, summary, allDay: !!allDay, transparency });
       return json(res, 200, { ok: true });
     }
     if (p === "/__events") return json(res, 200, events);
@@ -116,8 +117,9 @@ http
         }
         out[id] = {
           busy: (events[id] || [])
+            .filter((e) => e.transparency !== "transparent")
             .filter((e) => Date.parse(e.end) > min && Date.parse(e.start) < max)
-            .map((e) => ({ start: e.start, end: e.end })),
+            .map((e) => ({ start: new Date(Date.parse(e.start)).toISOString(), end: new Date(Date.parse(e.end)).toISOString() })),
         };
       }
       return json(res, 200, { calendars: out });
@@ -138,6 +140,21 @@ http
         };
         (events[calId] ||= []).push(ev);
         return json(res, 200, { id: ev.id, hangoutLink: body.conferenceData ? `https://meet.example/${ev.id}` : undefined });
+      }
+      if (req.method === "GET" && !m[2]) {
+        if (failFreeBusyFor === emailFromAuth(req)) return json(res, 503, { error: { message: "Backend Error" } });
+        const min = Date.parse(url.searchParams.get("timeMin"));
+        const max = Date.parse(url.searchParams.get("timeMax"));
+        const items = (events[calId] || [])
+          .filter((e) => Date.parse(e.end) > min && Date.parse(e.start) < max)
+          .map((e) => ({
+            status: "confirmed",
+            transparency: e.transparency,
+            start: e.allDay ? { date: e.start } : { dateTime: e.start },
+            end: e.allDay ? { date: e.end } : { dateTime: e.end },
+            attendees: e.attendees,
+          }));
+        return json(res, 200, { items });
       }
       if (req.method === "DELETE") {
         const id = decodeURIComponent(m[2]);

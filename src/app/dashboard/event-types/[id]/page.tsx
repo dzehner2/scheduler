@@ -30,7 +30,7 @@ const DEFAULTS: Omit<EventType, "id" | "user_id"> = {
   duration_min: 30,
   buffer_before_min: 0,
   buffer_after_min: 10,
-  min_notice_min: 240,
+  min_notice_min: 60,
   max_days_ahead: 30,
   slot_interval_min: 30,
   daily_cap: null,

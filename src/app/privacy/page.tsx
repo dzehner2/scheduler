@@ -120,7 +120,7 @@ export default async function Privacy() {
 
           <h2>Movie clips</h2>
           <p>
-            The homepage can play short movie clips from YouTube. Nothing is loaded from YouTube until you press PLAY,
+            The homepage, and booking pages with a movie moment, can play short movie clips from YouTube. Nothing is loaded from YouTube until you press PLAY,
             and clips use YouTube&apos;s privacy-enhanced mode. Once a clip plays, YouTube&apos;s own privacy policy
             applies to it.
           </p>

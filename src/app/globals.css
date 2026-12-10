@@ -787,3 +787,22 @@ body, .vibe-page { background-repeat: var(--page-repeat, repeat); background-pos
 .pay-box { border: 3px dashed var(--pink); border-radius: var(--radius); padding: 14px 16px; background: color-mix(in srgb, var(--pink) 7%, white); }
 .theme-brand .group-when, .theme-brand .pay-box { border-width: 1px; box-shadow: none; }
 .theme-brand .group-date { font-family: var(--font-body), Arial, sans-serif; font-weight: 800; }
+
+/* Personal touches previewed up front in the booking side panel */
+.touch-preview {
+  display: flex; flex-direction: column; gap: 2px; margin: 12px 0; padding: 10px 12px;
+  border: 2px dashed var(--line); border-radius: var(--radius); background: #fff;
+}
+.touch-preview-label { font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.touch-preview strong { font-size: 17px; }
+.touch-hints { margin: 10px 0; padding-left: 18px; font-size: 14px; }
+.theme-brand .touch-preview { border-width: 1px; }
+
+/* Compact quote player inside a booking page */
+.quote-compact { margin: 12px 0; padding: 10px 12px 8px; }
+.quote-compact .quote-line { font-size: 21px; min-height: 0; }
+.quote-compact .vhs-label { font-size: 13px; }
+.quote-compact .quote-source { font-size: 12px; }
+.theme-brand .quote { box-shadow: none; border-width: 1px; border-radius: 10px; }
+.theme-brand .quote { --led-bg: var(--brand-dark); --led: #ffffff; --led-glow: transparent; }
+.theme-brand .vhs-label, .theme-brand .quote-source, .theme-brand .quote-controls .linkbtn { color: rgba(255, 255, 255, 0.8); }

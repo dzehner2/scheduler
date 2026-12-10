@@ -3,7 +3,7 @@
  * Guests see friendly wording only; sources are shown to the link owner.
  */
 
-export type TouchId = "mood" | "common" | "note" | "goal" | "walk";
+export type TouchId = "mood" | "common" | "note" | "goal" | "walk" | "quote";
 
 export interface Touch {
   id: TouchId;
@@ -50,6 +50,13 @@ export const TOUCHES: Touch[] = [
     what: "Guests can tick \"I'm up for a walking call\" so you can take the meeting on foot.",
     why: "People come up with noticeably more ideas while walking than while sitting.",
     source: "Oppezzo & Schwartz, Journal of Experimental Psychology, 2014",
+  },
+  {
+    id: "quote",
+    title: "Movie moment",
+    what: "A famous 80s movie line on your booking page, with a PLAY button for the real clip. Pick one, or let it rotate.",
+    why: "Shared nostalgia makes people feel more connected and upbeat, and a little shared laughter makes people more open with each other.",
+    source: "Wildschut et al., Journal of Personality and Social Psychology, 2006; Gray, Parkinson & Dunbar, Human Nature, 2015",
   },
 ];
 

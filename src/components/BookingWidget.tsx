@@ -3,6 +3,7 @@ import { DateTime } from "luxon";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { FEELINGS, GUEST_TIPS, type Feeling } from "@/lib/wellbeing";
 import { MAX_ANSWER, MAX_GOAL, sameAnswer } from "@/lib/personalize";
+import QuoteRotator from "@/components/QuoteRotator";
 
 interface Props {
   /** null for the primary owner's root links */
@@ -29,6 +30,8 @@ interface Props {
     common: { prompt: string; hostAnswer: string } | null;
     goal: boolean;
     walk: boolean;
+    /** Movie moment: "rotate", a clip id, or "" for off. */
+    quote?: string;
   };
 }
 
@@ -209,6 +212,20 @@ export default function BookingWidget(p: Props) {
           </blockquote>
         )}
         {p.description && <p style={{ whiteSpace: "pre-wrap" }}>{p.description}</p>}
+        {p.personal?.quote && <QuoteRotator compact only={p.personal.quote === "rotate" ? undefined : p.personal.quote} />}
+        {p.personal?.common && (
+          <div className="touch-preview common-preview">
+            <span className="touch-preview-label">{host}&apos;s {p.personal.common.prompt.toLowerCase()}</span>
+            <strong>{p.personal.common.hostAnswer}</strong>
+            <span className="small muted">Share yours when you book.</span>
+          </div>
+        )}
+        {(p.personal?.walk || p.personal?.goal) && (
+          <ul className="touch-hints">
+            {p.personal.walk && <li>Walking call welcome: tick the box when you book.</li>}
+            {p.personal.goal && <li>You&apos;ll get to say what would make this time great.</li>}
+          </ul>
+        )}
         {slot && step !== "pick" && <p><strong>{fmtFull(slot)}</strong></p>}
         {p.askFeeling === true && (
         <div className="feel">

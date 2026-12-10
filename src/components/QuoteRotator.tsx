@@ -4,7 +4,12 @@ import { isVideoId, QUOTES } from "@/lib/quotes";
 
 const EVERY_MS = 7000;
 
-export default function QuoteRotator() {
+/**
+ * VHS-style quote with a PLAY button for the real clip.
+ * `only`: show just that clip's quote (no rotation). `compact`: sized for a booking page side panel.
+ */
+export default function QuoteRotator({ only, compact = false }: { only?: string; compact?: boolean } = {}) {
+  const fixed = only ? QUOTES.findIndex((q) => q.clip.id === only) : -1;
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
   const [hover, setHover] = useState(false);
@@ -12,12 +17,12 @@ export default function QuoteRotator() {
   const [playing, setPlaying] = useState(false);
 
   useEffect(() => {
-    setI(Math.floor(Math.random() * QUOTES.length));
+    setI(fixed >= 0 ? fixed : Math.floor(Math.random() * QUOTES.length));
     if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) setPaused(true);
   }, []);
 
   useEffect(() => {
-    if (paused || hover || playing) return;
+    if (paused || hover || playing || fixed >= 0) return;
     const t = setInterval(() => setI((n) => (n + 1) % QUOTES.length), EVERY_MS);
     return () => clearInterval(t);
   }, [paused, hover, playing]);
@@ -31,7 +36,7 @@ export default function QuoteRotator() {
 
   return (
     <figure
-      className={`quote vhs${playing ? " is-playing" : ""}`}
+      className={`quote vhs${playing ? " is-playing" : ""}${compact ? " quote-compact" : ""}`}
       onMouseEnter={() => setHover(true)}
       onMouseLeave={() => setHover(false)}
       onFocus={() => setHover(true)}
@@ -81,10 +86,12 @@ export default function QuoteRotator() {
         )}
       </figcaption>
       <div className="quote-controls">
-        <button type="button" className="linkbtn small" onClick={next}>
-          Another one
-        </button>
-        {!playing && (
+        {fixed < 0 && (
+          <button type="button" className="linkbtn small" onClick={next}>
+            Another one
+          </button>
+        )}
+        {!playing && fixed < 0 && (
           <button type="button" className="linkbtn small" onClick={() => setPaused((p) => !p)} aria-pressed={paused}>
             {paused ? "Play" : "Pause"}
           </button>

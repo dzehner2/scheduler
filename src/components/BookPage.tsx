@@ -53,6 +53,7 @@ export default async function BookPage({ handle, slug }: { handle: string | null
             common: t.personal_common && t.common_prompt && t.common_host_answer ? { prompt: t.common_prompt, hostAnswer: t.common_host_answer } : null,
             goal: t.personal_goal,
             walk: t.personal_walk,
+            quote: t.personal_quote,
           }}
         />
       </main>

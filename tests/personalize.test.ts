@@ -3,7 +3,7 @@ import { COMMON_PROMPTS, sameAnswer, TOUCHES } from "../src/lib/personalize";
 
 describe("personal touches", () => {
   it("every option explains why it works and cites research", () => {
-    expect(TOUCHES.map((t) => t.id)).toEqual(["mood", "common", "note", "goal", "walk"]);
+    expect(TOUCHES.map((t) => t.id)).toEqual(["mood", "common", "note", "goal", "walk", "quote"]);
     for (const t of TOUCHES) {
       expect(t.why.length).toBeGreaterThan(20);
       expect(t.source).toMatch(/\d{4}/);

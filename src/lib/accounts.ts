@@ -122,19 +122,20 @@ export async function syncCalendars(accountId: number): Promise<void> {
 /**
  * Busy time from every calendar marked "check for conflicts", on every
  * connected account, plus every booking calendar (default and per link) and confirmed bookings stored
- * here. Fails closed: if any calendar cannot be read, this throws.
+ * here. All-day events and events marked Free don't count. Fails closed: if any calendar cannot be read, this throws.
  */
 export async function busyTime(userId: number, start: number, end: number): Promise<Interval[]> {
   const sql = await db();
-  const rows = await sql<{ account_id: number; google_id: string }[]>`
-    select c.account_id, c.google_id from calendars c join accounts a on a.id = c.account_id
+  const rows = await sql<{ account_id: number; google_id: string; access_role: string | null }[]>`
+    select c.account_id, c.google_id, c.access_role from calendars c join accounts a on a.id = c.account_id
       where c.check_conflicts and a.user_id = ${userId}
     union
-    select s.booking_account_id, s.booking_calendar_id from user_settings s
+    select s.booking_account_id, s.booking_calendar_id, bc.access_role from user_settings s
       join accounts a on a.id = s.booking_account_id and a.user_id = ${userId}
+      left join calendars bc on bc.account_id = s.booking_account_id and bc.google_id = s.booking_calendar_id
       where s.user_id = ${userId} and s.booking_calendar_id is not null
     union
-    select e.booking_account_id, e.booking_calendar_id from event_types e
+    select e.booking_account_id, e.booking_calendar_id, c.access_role from event_types e
       join calendars c on c.account_id = e.booking_account_id and c.google_id = e.booking_calendar_id
       join accounts a on a.id = c.account_id and a.user_id = ${userId}
       where e.active and e.user_id = ${userId}`;
@@ -148,13 +149,27 @@ export async function busyTime(userId: number, start: number, end: number): Prom
     throw new CalendarUnavailableError(`Reconnect required for: ${broken.map((b) => b.email).join(", ")}`);
   }
 
-  const byAccount = new Map<number, string[]>();
-  for (const r of rows) byAccount.set(r.account_id, [...(byAccount.get(r.account_id) ?? []), r.google_id]);
+  const byAccount = new Map<number, Map<string, string | null>>();
+  for (const r of rows) {
+    const cals = byAccount.get(r.account_id) ?? new Map<string, string | null>();
+    // The same calendar can come back twice (conflict check and booking calendar).
+    if (!cals.has(r.google_id) || r.access_role) cals.set(r.google_id, r.access_role);
+    byAccount.set(r.account_id, cals);
+  }
 
   const results = await Promise.all(
-    [...byAccount].map(async ([accountId, ids]) => {
+    [...byAccount].map(async ([accountId, cals]) => {
       try {
-        return await google.freeBusy(await accessToken(accountId), ids, start, end);
+        const token = await accessToken(accountId);
+        // Calendars we can read events on: skip all-day and Free events.
+        // Calendars shared as "free/busy only" can't be read that way, so use Google's busy blocks.
+        const readable = [...cals].filter(([, role]) => role !== "freeBusyReader").map(([id]) => id);
+        const busyOnly = [...cals].filter(([, role]) => role === "freeBusyReader").map(([id]) => id);
+        const parts = await Promise.all([
+          ...readable.map((id) => google.eventBusy(token, id, start, end)),
+          busyOnly.length ? google.freeBusy(token, busyOnly, start, end) : Promise.resolve([]),
+        ]);
+        return parts.flat();
       } catch (err) {
         if (err instanceof CalendarUnavailableError) throw err;
         throw new CalendarUnavailableError(err instanceof Error ? err.message : String(err));

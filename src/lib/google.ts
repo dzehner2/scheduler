@@ -1,5 +1,6 @@
 import { config, GOOGLE_SCOPES } from "./config";
 import type { Interval } from "./slots";
+import { busyFromEvents, type CalendarEventLite } from "./busyEvents";
 
 // Overridable only so the local test harness can point at a fake Google.
 const AUTH_URL = process.env.GOOGLE_AUTH_URL || "https://accounts.google.com/o/oauth2/v2/auth";
@@ -145,6 +146,34 @@ export async function freeBusy(token: string, calendarIds: string[], start: numb
     }
   }
   return busy;
+}
+
+/**
+ * Busy time on one calendar, read from its events so all-day entries and
+ * events marked Free can be skipped (see busyFromEvents). Needs read access to
+ * the calendar's events; throws on any error so the caller fails closed.
+ */
+export async function eventBusy(token: string, calendarId: string, start: number, end: number): Promise<Interval[]> {
+  const items: CalendarEventLite[] = [];
+  let pageToken: string | undefined;
+  do {
+    const p = new URLSearchParams({
+      timeMin: new Date(start).toISOString(),
+      timeMax: new Date(end).toISOString(),
+      singleEvents: "true",
+      showDeleted: "false",
+      maxResults: "2500",
+      fields: "items(status,transparency,eventType,start,end,attendees(self,responseStatus)),nextPageToken",
+    });
+    if (pageToken) p.set("pageToken", pageToken);
+    const res = await call<{ items?: CalendarEventLite[]; nextPageToken?: string }>(
+      `${CAL}/calendars/${encodeURIComponent(calendarId)}/events?${p}`,
+      { token },
+    );
+    items.push(...(res.items ?? []));
+    pageToken = res.nextPageToken;
+  } while (pageToken);
+  return busyFromEvents(items);
 }
 
 export interface NewEvent {

@@ -15,6 +15,10 @@ import { loadDesign } from "@/lib/vibeResolve";
 import { todayFor } from "@/lib/checkins";
 import { isScale } from "@/lib/wellbeing";
 import { MAX_ANSWER, MAX_NOTE } from "@/lib/personalize";
+import { QUOTES } from "@/lib/quotes";
+
+/** Only "rotate" or a clip id from our verified list can be stored. */
+const safeQuote = (v: string) => (v === "rotate" || QUOTES.some((q) => q.clip.id === v) ? v : "rotate");
 import { parseHHMM, type WeeklyHours } from "@/lib/slots";
 
 const int = (v: FormDataEntryValue | null, min: number, max: number, label: string): number => {
@@ -427,6 +431,7 @@ export async function savePersonal(form: FormData) {
     personal_note: on("personal_note_on") ? String(form.get("personal_note") ?? "").trim().slice(0, MAX_NOTE) : "",
     personal_goal: on("personal_goal"),
     personal_walk: on("personal_walk"),
+    personal_quote: on("personal_quote_on") ? safeQuote(String(form.get("personal_quote") ?? "rotate")) : "",
     personalized: true,
   };
   if (values.personal_common && (!values.common_prompt || !values.common_host_answer)) {

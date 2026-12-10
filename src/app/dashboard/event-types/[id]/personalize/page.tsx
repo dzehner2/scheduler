@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { getEventType, type EventType } from "@/lib/eventTypes";
 import { COMMON_PROMPTS, MAX_ANSWER, MAX_NOTE, TOUCHES, type TouchId } from "@/lib/personalize";
+import { QUOTES } from "@/lib/quotes";
 import { requireUser } from "@/lib/session";
 import { isPrimaryOwner, linkPath } from "@/lib/users";
 import { savePersonal } from "../../../actions";
@@ -12,6 +13,7 @@ const isOn = (t: EventType, id: TouchId) =>
     note: !!t.personal_note.trim(),
     goal: t.personal_goal,
     walk: t.personal_walk,
+    quote: !!t.personal_quote,
   })[id];
 
 const toggleName: Record<TouchId, string> = {
@@ -20,6 +22,7 @@ const toggleName: Record<TouchId, string> = {
   note: "personal_note_on",
   goal: "personal_goal",
   walk: "personal_walk",
+  quote: "personal_quote_on",
 };
 
 export default async function Personalize({
@@ -93,6 +96,20 @@ export default async function Personalize({
                   <input id="common_host_answer" name="common_host_answer" type="text" maxLength={MAX_ANSWER} defaultValue={t.common_host_answer} placeholder="Seattle Seahawks" />
                   <div className="hint">Guests see this and can share theirs.</div>
                 </div>
+              </div>
+            )}
+            {touch.id === "quote" && (
+              <div className="touch-fields">
+                <label htmlFor="personal_quote">Which line?</label>
+                <select id="personal_quote" name="personal_quote" defaultValue={t.personal_quote && t.personal_quote !== "rotate" ? t.personal_quote : "rotate"}>
+                  <option value="rotate">Rotate through all of them</option>
+                  {QUOTES.map((q) => (
+                    <option key={q.clip.id} value={q.clip.id}>
+                      &ldquo;{q.line}&rdquo; ({q.source})
+                    </option>
+                  ))}
+                </select>
+                <div className="hint">Guests can press PLAY to watch the official clip. Nothing loads from YouTube until they do.</div>
               </div>
             )}
             {touch.id === "note" && (

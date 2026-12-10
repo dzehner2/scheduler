@@ -91,6 +91,8 @@ alter table event_types add column if not exists common_host_answer text not nul
 alter table event_types add column if not exists personal_note text not null default '';
 alter table event_types add column if not exists personal_goal boolean not null default false;
 alter table event_types add column if not exists personal_walk boolean not null default false;
+-- Movie moment: '' off, 'rotate' for all quotes, or one clip's YouTube id
+alter table event_types add column if not exists personal_quote text not null default '';
 alter table event_types add column if not exists personalized boolean not null default false;
 
 -- Payment link shown after booking (optional), with an optional later price from a set date

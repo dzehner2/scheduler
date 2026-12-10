@@ -15,6 +15,7 @@ function enabledTouches(t: EventType): string[] {
     t.personal_note.trim() && "welcome note",
     t.personal_goal && "meeting goal",
     t.personal_walk && "walk-and-talk",
+    t.personal_quote && "movie moment",
   ].filter(Boolean) as string[];
 }
 const onCount = (t: EventType) => enabledTouches(t).length;
@@ -54,6 +55,7 @@ const DEFAULTS: Omit<EventType, "id" | "user_id"> = {
   personal_note: "",
   personal_goal: false,
   personal_walk: false,
+  personal_quote: "",
   personalized: false,
   payment_url: "",
   payment_label: "",

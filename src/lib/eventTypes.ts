@@ -42,6 +42,8 @@ export interface EventType {
   personal_note: string;
   personal_goal: boolean;
   personal_walk: boolean;
+  /** Movie moment: '' off, 'rotate', or a clip id from lib/quotes. */
+  personal_quote: string;
   /** True once the owner has visited the "Make it personal" screen. */
   personalized: boolean;
   // Payment (optional): a link shown after booking; switches to the "after" link from payment_switch_at

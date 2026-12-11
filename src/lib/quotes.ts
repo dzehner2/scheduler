@@ -1,5 +1,5 @@
 /**
- * Short, famous lines from 80s movies, credited, each with an official YouTube
+ * Short, famous lines from 80s movies and early web cartoons, credited, each with an official YouTube
  * clip (verified embeddable via YouTube oEmbed). Clips load only when a
  * visitor presses PLAY, through YouTube's privacy-enhanced (no-cookie) player.
  */
@@ -49,6 +49,16 @@ export const QUOTES: Quote[] = [
     line: "Great Scott!",
     source: "Back to the Future (1985)",
     clip: { id: "BDuZqYeNiOA", title: "Back to the Future (1985) - 1.21 Gigawatts Scene", channel: "Movieclips" },
+  },
+  {
+    line: "Burninating the countryside! Burninating the peasants!",
+    source: "Homestar Runner, Strong Bad Email #58: dragon",
+    clip: { id: "90X5NJleYJQ", title: "Strong Bad Email #58 - Dragon", channel: "homestarrunnerdotcom" },
+  },
+  {
+    line: "The system is down! The system is down!",
+    source: "Homestar Runner, The System Is Down",
+    clip: { id: "q1F4W8-DqjE", title: "The System Is Down", channel: "homestarrunnerdotcom" },
   },
 ];
 

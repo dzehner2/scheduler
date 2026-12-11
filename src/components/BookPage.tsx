@@ -4,6 +4,7 @@ import Footer from "@/components/Footer";
 import { resolveVibe } from "@/lib/vibeResolve";
 import { groupSeatsLeft } from "@/lib/booking";
 import { recordUsage } from "@/lib/usage";
+import { parseSuggestedDays } from "@/lib/invite";
 import { brandingFor, brandStyle, getEventTypeBySlug, getSettings, locationLabel } from "@/lib/eventTypes";
 
 /** Public booking page, shared by /slug (primary owner) and /handle/slug (everyone else). */
@@ -14,7 +15,7 @@ export async function bookPageTitle(handle: string | null, slug: string): Promis
   return b.theme === "brand" && b.name ? `${t.title} | ${b.name}` : t.title;
 }
 
-export default async function BookPage({ handle, slug }: { handle: string | null; slug: string }) {
+export default async function BookPage({ handle, slug, days }: { handle: string | null; slug: string; days?: string | string[] }) {
   const t = await getEventTypeBySlug(handle, slug);
   if (!t || !t.active) notFound();
   const s = await getSettings(t.user_id);
@@ -48,6 +49,7 @@ export default async function BookPage({ handle, slug }: { handle: string | null
           vibeCopy={branded ? undefined : { tagline: vibe.tagline, pick: vibe.pick, done: vibe.done }}
           askFeeling={t.personal_mood === true}
           group={group}
+          suggestedDays={group ? [] : parseSuggestedDays(days)}
           personal={{
             note: t.personal_note,
             common: t.personal_common && t.common_prompt && t.common_host_answer ? { prompt: t.common_prompt, hostAnswer: t.common_host_answer } : null,

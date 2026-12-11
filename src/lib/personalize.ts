@@ -54,7 +54,7 @@ export const TOUCHES: Touch[] = [
   {
     id: "quote",
     title: "Movie moment",
-    what: "A famous 80s movie line on your booking page, with a PLAY button for the real clip. Pick one, or let it rotate.",
+    what: "A famous line from an 80s movie or a classic web cartoon on your booking page, with a PLAY button for the real clip. Pick one, or let it rotate.",
     why: "Shared nostalgia makes people feel more connected and upbeat, and a little shared laughter makes people more open with each other.",
     source: "Wildschut et al., Journal of Personality and Social Psychology, 2006; Gray, Parkinson & Dunbar, Human Nature, 2015",
   },

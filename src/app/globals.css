@@ -895,3 +895,18 @@ button[aria-busy="true"] { cursor: progress; opacity: 0.75; }
   .bookings td.when { font-weight: 800; }
   .bookings td.actions:not(:empty) { padding-top: 10px; }
 }
+
+/* ---------- Invitation builder ---------- */
+.invite-grid { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 760px) { .invite-grid { grid-template-columns: minmax(0, 1fr); } }
+.tone-pick { border: 0; margin: 0; padding: 0; display: grid; gap: 6px; }
+.tone-pick legend { font-weight: 700; font-size: 14px; margin-bottom: 6px; padding: 0; }
+.tone-option { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; margin: 0; padding: 8px 10px; min-height: 44px; border: 2px solid var(--line); border-radius: var(--radius); cursor: pointer; }
+.tone-option:has(input:checked) { border-color: var(--ink); background: var(--accent-soft); }
+.tone-option input { margin-top: 4px; }
+.invite-draft textarea { font-size: 16px; line-height: 1.5; min-height: 160px; }
+
+/* ---------- Booking page: days the host suggested ---------- */
+.suggested-note { margin: 0 0 12px; padding: 8px 12px; border: 2px dashed var(--ink); border-radius: var(--radius); font-weight: 600; }
+.day.suggested { position: relative; }
+.day.suggested::after { content: ""; position: absolute; top: 5px; right: 5px; width: 8px; height: 8px; border-radius: 50%; background: var(--pink); }

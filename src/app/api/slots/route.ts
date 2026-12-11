@@ -1,8 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { busyTime, CalendarUnavailableError } from "@/lib/accounts";
-import { db } from "@/lib/db";
-import { getEventTypeBySlug, getSettings, rulesFor } from "@/lib/eventTypes";
-import { generateSlots } from "@/lib/slots";
+import { CalendarUnavailableError } from "@/lib/accounts";
+import { availableSlots } from "@/lib/availability";
+import { getEventTypeBySlug } from "@/lib/eventTypes";
 import { recordUsage } from "@/lib/usage";
 
 export const dynamic = "force-dynamic";
@@ -20,27 +19,11 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "Invalid range" }, { status: 400 });
   }
 
-  const settings = await getSettings(t.user_id);
   await recordUsage(t.user_id, "api");
-  const now = Date.now();
-  const from = Math.max(start, now);
-  if (from >= end) return NextResponse.json({ slots: [] });
+  if (Math.max(start, Date.now()) >= end) return NextResponse.json({ slots: [] });
 
   try {
-    const busy = await busyTime(t.user_id, from - 24 * 3600_000, end + 24 * 3600_000);
-    const sql = await db();
-    const same = await sql<{ start_at: Date }[]>`
-      select start_at from bookings where status = 'confirmed' and event_type_id = ${t.id}
-        and start_at >= ${new Date(from - 24 * 3600_000)} and start_at < ${new Date(end + 24 * 3600_000)}`;
-    const slots = generateSlots({
-      rules: rulesFor(t),
-      timeZone: settings.time_zone,
-      rangeStart: from,
-      rangeEnd: end,
-      now,
-      busy,
-      sameTypeBookingStarts: same.map((s) => s.start_at.getTime()),
-    });
+    const slots = await availableSlots(t, start, end);
     return NextResponse.json(
       { slots: slots.map((s) => new Date(s).toISOString()) },
       { headers: { "Cache-Control": "no-store" } },

@@ -29,7 +29,16 @@ export const config = {
     if (!v) throw new Error("Missing environment variable DATABASE_URL. See SETUP.md.");
     return v;
   },
-  /** Public base URL, no trailing slash. Must match the Google OAuth redirect URI. */
+  /**
+   * Base URL Google sends people back to after sign-in. Defaults to appUrl. Set
+   * OAUTH_BASE_URL only while moving to a new domain, until the new address is
+   * added to the Google OAuth client's redirect URIs.
+   */
+  get oauthBaseUrl() {
+    const explicit = process.env.OAUTH_BASE_URL;
+    return explicit ? explicit.replace(/\/$/, "") : this.appUrl;
+  },
+  /** Public base URL, no trailing slash: links, emails and invitations use it. */
   get appUrl() {
     const explicit = process.env.APP_URL;
     if (explicit) return explicit.replace(/\/$/, "");

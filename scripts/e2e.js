@@ -153,6 +153,39 @@ const set = (q) => fetch(`${FAKE}/__set?${q}`);
   check(allDayTimes.includes("15:00"), "an event marked Free does not block its time");
   check(!allDayTimes.includes("10:00") && !allDayTimes.includes("13:00"), "timed events still block with an all-day event present");
 
+  // 4c. Invitation-first sharing: a drafted message that names real open days, and a link that opens on them
+  await owner.goto(`${APP}/dashboard/event-types`);
+  await owner.locator(".card:has(h2:text-is('Intro call')) a:has-text('Write an invitation')").click();
+  await owner.waitForURL(/\/invite/);
+  await owner.fill("#to", "Sam Lee");
+  await owner.selectOption("#occasion", "beer");
+  await owner.check("input[name=tone][value=friendly]");
+  await owner.click("button:has-text('Write it')");
+  await owner.waitForURL(/occasion=beer/);
+  const invite = await owner.inputValue("#invite-text");
+  check(invite.startsWith("Hey Sam! We're overdue for a beer. I'm free ") && invite.includes("Let's make it happen."), "invitation reads like a text from a friend");
+  const inviteUrl = (invite.match(/https?:\/\/\S+/) || [""])[0];
+  check(/\/intro\?days=\d{4}-\d{2}-\d{2},\d{4}-\d{2}-\d{2}$/.test(inviteUrl), "invitation link carries the two offered days");
+  check((await owner.textContent("body")).includes("Landline never sends anything"), "invitation page says Landline never sends it");
+  await owner.waitForTimeout(1500);
+  await owner.screenshot({ path: `${OUT}/shot-invite.png`, fullPage: true });
+  await owner.check("input[name=tone][value=gloves]");
+  await owner.click("button:has-text('Write it')");
+  await owner.waitForURL(/tone=gloves/);
+  const gloves = await owner.inputValue("#invite-text");
+  check(gloves.startsWith("dear sam,") && gloves.includes("boxing gloves"), "boxing-gloves email template is offered");
+  check(!/strong ?bad|homestar/i.test(gloves), "the email template never names the cartoon");
+  const sugDays = new URL(inviteUrl).searchParams.get("days").split(",");
+  const invGuest = await browser.newPage({ viewport: { width: 1100, height: 800 } });
+  await invGuest.goto(`${APP}/intro?days=${sugDays.join(",")}`);
+  await invGuest.waitForSelector(".suggested-note");
+  check((await invGuest.textContent(".suggested-note")).startsWith("Dan suggested"), "guest sees which days the host suggested");
+  check((await invGuest.locator(".day.suggested").count()) >= 1, "suggested days are marked on the calendar");
+  check((await invGuest.locator(".day.sel.suggested").count()) === 1, "the calendar opens on a suggested day");
+  await invGuest.waitForTimeout(1500);
+  await invGuest.screenshot({ path: `${OUT}/shot-invite-guest.png` });
+  await invGuest.close();
+
   // 5. Guest books in their own time zone (New York)
   const guestCtx = await browser.newContext({ timezoneId: "America/New_York", viewport: { width: 1100, height: 800 } });
   const guest = await guestCtx.newPage();

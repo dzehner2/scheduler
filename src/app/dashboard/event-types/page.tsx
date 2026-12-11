@@ -74,11 +74,13 @@ export default async function EventTypes({ searchParams }: { searchParams: Promi
               </a>
             </div>
             <div className="row">
+              {t.active && t.kind !== "group" && (
+                <Link className="btn small" href={`/dashboard/event-types/${t.id}/invite`}>
+                  Write an invitation
+                </Link>
+              )}
               <CopyLink url={url} />
-              <Link
-                className={t.personalized ? "btn secondary small" : "btn small"}
-                href={`/dashboard/event-types/${t.id}/personalize`}
-              >
+              <Link className="btn secondary small" href={`/dashboard/event-types/${t.id}/personalize`}>
                 {t.personalized ? "Personal touches" : "Make it personal"}
               </Link>
               <Link className="btn secondary small" href={`/dashboard/event-types/${t.id}`}>

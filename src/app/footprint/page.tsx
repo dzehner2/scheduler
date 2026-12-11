@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import DevEnergy from "@/components/DevEnergy";
 import DonateBox from "@/components/DonateBox";
+import EightiesMeter from "@/components/EightiesMeter";
 import Footer from "@/components/Footer";
 import FootprintMethod from "@/components/FootprintMethod";
 import Logo from "@/components/Logo";
@@ -35,8 +37,10 @@ export default async function PublicFootprint() {
               <span className="stat-label">page views and requests</span>
             </div>
           </div>
+          <EightiesMeter kwh={r.total.kwh} />
           <DonateBox cents={r.total.cents} who="app" />
         </div>
+        <DevEnergy />
         <FootprintMethod />
       </main>
       <Footer />

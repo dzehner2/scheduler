@@ -6,15 +6,15 @@
  * the stated assumptions below. Change the assumptions here; the pages show
  * them to users as-is.
  */
+import { devKwh } from "./devLog";
 
 export const ASSUMPTIONS = {
   /**
-   * Building Landline with an AI coding assistant: roughly 500 long requests
-   * at about 5 Wh each with large context, plus test runs. Published estimates
-   * for a single short chatbot answer are around 0.3 Wh (Epoch AI, 2025); long
-   * coding requests use far more. Uncertainty is wide: 1 to 10 kWh.
+   * Building Landline with an AI coding assistant, plus builds and test runs.
+   * Summed from the development log (lib/devLog.ts), which grows with every
+   * shipped update.
    */
-  buildKwh: 3,
+  buildKwh: devKwh(),
   /** Hosting baseline: database compute, deploy builds, idle functions. */
   baselineKwhPerMonth: 0.5,
   /** Average data sent per page view, in GB (about 0.5 MB). */

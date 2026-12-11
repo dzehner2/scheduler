@@ -966,3 +966,16 @@ button[aria-busy="true"] { cursor: progress; opacity: 0.75; }
 }
 @keyframes bug-ring { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-16deg); } 40% { transform: rotate(14deg); } 60% { transform: rotate(-10deg); } 80% { transform: rotate(8deg); } }
 @keyframes bug-stamp { from { transform: scale(2.4) rotate(-14deg); opacity: 0; } to { transform: scale(1) rotate(0); opacity: 1; } }
+
+/* Footprint in 1980s terms: an LCD-style panel of comparisons */
+.eighties { border: 3px solid var(--ink); border-radius: var(--radius); background: var(--led-bg, #1d1238); color: #fff; padding: 12px; }
+.eighties-head { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; margin-bottom: 10px; }
+.eighties-title { font-family: var(--font-lcd), "Courier New", monospace; color: var(--led, #ffb347); text-shadow: 0 0 8px var(--led-glow, #ffb34799); letter-spacing: 0.06em; text-transform: uppercase; font-size: 15px; }
+.eighties-head .small { color: #ffffffcc; }
+.eighties-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+.eighties-tile { display: flex; flex-direction: column; gap: 2px; padding: 10px; border: 1px solid #ffffff33; border-radius: 6px; background: #ffffff0d; }
+.eighties-num { font-family: var(--font-lcd), "Courier New", monospace; font-size: 26px; line-height: 1.1; color: var(--led, #ffb347); text-shadow: 0 0 8px var(--led-glow, #ffb34799); }
+.eighties-label { font-size: 13px; line-height: 1.35; color: #fff; }
+.eighties-basis { font-size: 11px; color: #ffffffa6; }
+.dev-log summary { cursor: pointer; font-weight: 800; }
+.dev-log table { margin-top: 6px; }

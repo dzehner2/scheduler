@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { getSettings } from "@/lib/eventTypes";
 import { requireUser } from "@/lib/session";
 import { resolveVibe } from "@/lib/vibeResolve";
+import BugReport from "@/components/BugReport";
 import CheckInCard from "@/components/CheckInCard";
 import { recordUsage } from "@/lib/usage";
 import { todaysCheckIn } from "@/lib/checkins";
@@ -59,6 +60,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
         {children}
       </main>
       </div>
+      <BugReport />
     </div>
   );
 }

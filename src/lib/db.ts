@@ -153,6 +153,18 @@ create table if not exists users (
   role text not null default 'user',
   created_at timestamptz not null default now()
 );
+create table if not exists bug_reports (
+  id serial primary key,
+  user_id int references users(id) on delete cascade,
+  email text not null default '',
+  page text not null default '',
+  description text not null,
+  screenshot bytea,
+  screenshot_type text,
+  user_agent text not null default '',
+  status text not null default 'open',
+  created_at timestamptz not null default now()
+);
 create table if not exists user_settings (
   user_id int primary key references users(id) on delete cascade,
   display_name text not null default '',

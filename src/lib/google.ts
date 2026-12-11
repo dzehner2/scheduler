@@ -33,7 +33,7 @@ async function call<T>(url: string, init: RequestInit & { token?: string } = {})
   return body as T;
 }
 
-export const redirectUri = () => `${config.oauthBaseUrl}/api/auth/callback`;
+export const redirectUri = () => `${config.appUrl}/api/auth/callback`;
 
 export function authUrl(state: string, loginHint?: string): string {
   const p = new URLSearchParams({

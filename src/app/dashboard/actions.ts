@@ -443,3 +443,12 @@ export async function savePersonal(form: FormData) {
   revalidatePath("/dashboard/event-types");
   redirect("/dashboard/event-types?saved=1");
 }
+
+export async function setBugStatus(form: FormData) {
+  await requireAdmin();
+  const id = Number(form.get("id"));
+  const status = form.get("status") === "busted" ? "busted" : "open";
+  const sql = await db();
+  await sql`update bug_reports set status = ${status} where id = ${id}`;
+  revalidatePath("/dashboard/bugs");
+}

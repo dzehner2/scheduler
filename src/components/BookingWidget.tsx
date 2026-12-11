@@ -90,6 +90,9 @@ export default function BookingWidget(p: Props) {
   // Stays in this browser only: never stored or sent to the server.
   const [feeling, setFeeling] = useState<Feeling | null>(null);
   const tip = feeling ? GUEST_TIPS[feeling] : null;
+  const hasExtras = Boolean(
+    p.personal?.note || p.description || p.personal?.quote || p.personal?.common || p.personal?.walk || p.personal?.goal || p.askFeeling === true,
+  );
 
   // Detect the guest's time zone on the client only.
   useEffect(() => {
@@ -190,7 +193,7 @@ export default function BookingWidget(p: Props) {
 
   return (
     <div className="card booking">
-      <div className="info enter">
+      <div className="info info-head enter">
         {p.branded &&
           (p.logoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -205,53 +208,7 @@ export default function BookingWidget(p: Props) {
           <span className="where">{p.location}</span>
         </div>
         {!p.branded && <p className="tagline">{v.tagline}</p>}
-        {p.personal?.note && (
-          <blockquote className="host-note">
-            {p.personal.note}
-            {p.hostName && <span className="host-note-by">{p.hostName}</span>}
-          </blockquote>
-        )}
-        {p.description && <p style={{ whiteSpace: "pre-wrap" }}>{p.description}</p>}
-        {p.personal?.quote && <QuoteRotator compact only={p.personal.quote === "rotate" ? undefined : p.personal.quote} />}
-        {p.personal?.common && (
-          <div className="touch-preview common-preview">
-            <span className="touch-preview-label">{host}&apos;s {p.personal.common.prompt.toLowerCase()}</span>
-            <strong>{p.personal.common.hostAnswer}</strong>
-            <span className="small muted">Share yours when you book.</span>
-          </div>
-        )}
-        {(p.personal?.walk || p.personal?.goal) && (
-          <ul className="touch-hints">
-            {p.personal.walk && <li>Walking call welcome: tick the box when you book.</li>}
-            {p.personal.goal && <li>You&apos;ll get to say what would make this time great.</li>}
-          </ul>
-        )}
-        {slot && step !== "pick" && <p><strong>{fmtFull(slot)}</strong></p>}
-        {p.askFeeling === true && (
-        <div className="feel">
-          <div className="feel-q" id="feel-q">How are you feeling today?</div>
-          <div className="feel-options" role="radiogroup" aria-labelledby="feel-q">
-            {FEELINGS.map((f) => (
-              <button
-                key={f.id}
-                type="button"
-                role="radio"
-                aria-checked={feeling === f.id}
-                className={`feel-chip${feeling === f.id ? " on" : ""}`}
-                onClick={() => setFeeling(feeling === f.id ? null : f.id)}
-              >
-                {f.label}
-              </button>
-            ))}
-          </div>
-          {tip && (
-            <div className="feel-tip" aria-live="polite">
-              <p>{tip.text}</p>
-            </div>
-          )}
-          <p className="feel-note">Just for you. Your answer stays on this screen and is never saved or shared.</p>
-        </div>
-        )}
+        {slot && step !== "pick" && <p className="picked-time"><strong>{fmtFull(slot)}</strong></p>}
       </div>
 
       <div className="pick">
@@ -431,6 +388,57 @@ export default function BookingWidget(p: Props) {
           </div>
         )}
       </div>
+
+      {hasExtras && (
+      <div className="info info-extras">
+        {p.personal?.note && (
+          <blockquote className="host-note">
+            {p.personal.note}
+            {p.hostName && <span className="host-note-by">{p.hostName}</span>}
+          </blockquote>
+        )}
+        {p.description && <p style={{ whiteSpace: "pre-wrap" }}>{p.description}</p>}
+        {p.personal?.quote && <QuoteRotator compact only={p.personal.quote === "rotate" ? undefined : p.personal.quote} />}
+        {p.personal?.common && (
+          <div className="touch-preview common-preview">
+            <span className="touch-preview-label">{host}&apos;s {p.personal.common.prompt.toLowerCase()}</span>
+            <strong>{p.personal.common.hostAnswer}</strong>
+            <span className="small muted">Share yours when you book.</span>
+          </div>
+        )}
+        {(p.personal?.walk || p.personal?.goal) && (
+          <ul className="touch-hints">
+            {p.personal.walk && <li>Walking call welcome: tick the box when you book.</li>}
+            {p.personal.goal && <li>You&apos;ll get to say what would make this time great.</li>}
+          </ul>
+        )}
+        {p.askFeeling === true && (
+        <div className="feel">
+          <div className="feel-q" id="feel-q">How are you feeling today?</div>
+          <div className="feel-options" role="radiogroup" aria-labelledby="feel-q">
+            {FEELINGS.map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                role="radio"
+                aria-checked={feeling === f.id}
+                className={`feel-chip${feeling === f.id ? " on" : ""}`}
+                onClick={() => setFeeling(feeling === f.id ? null : f.id)}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
+          {tip && (
+            <div className="feel-tip" aria-live="polite">
+              <p>{tip.text}</p>
+            </div>
+          )}
+          <p className="feel-note">Just for you. Your answer stays on this screen and is never saved or shared.</p>
+        </div>
+        )}
+      </div>
+      )}
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import SubmitButton from "@/components/SubmitButton";
 import { saveVibe } from "@/app/dashboard/actions";
 import { FONTS } from "@/lib/vibeKit";
 import type { ResolvedVibe } from "@/lib/vibeResolve";
@@ -42,7 +43,7 @@ export default function VibePicker({
         ))}
       </div>
       <div>
-        <button className="btn">{button}</button>
+        <SubmitButton pending="Saving...">{button}</SubmitButton>
       </div>
     </form>
   );

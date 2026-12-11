@@ -1,3 +1,4 @@
+import SubmitButton from "@/components/SubmitButton";
 import { DateTime } from "luxon";
 import ConfirmButton from "@/components/ConfirmButton";
 import type { BookingRow } from "@/lib/booking";
@@ -32,7 +33,7 @@ export default async function Bookings({ searchParams }: { searchParams: Promise
           <h1>{showPast ? "Past bookings" : "Upcoming bookings"}</h1>
           <p className="muted small">Times shown in {time_zone}.</p>
         </div>
-        <a href={showPast ? "/dashboard" : "/dashboard?past=1"}>{showPast ? "Show upcoming" : "Show past"}</a>
+        <a className="tap-link" href={showPast ? "/dashboard" : "/dashboard?past=1"}>{showPast ? "Show upcoming" : "Show past"}</a>
       </div>
       {error && <div className="alert error">{error}</div>}
       {tip && !showPast && (
@@ -40,7 +41,7 @@ export default async function Bookings({ searchParams }: { searchParams: Promise
           <div className="row spread">
             <h2 style={{ margin: 0 }}>Today&apos;s tip for you</h2>
             <form action={redoCheckIn}>
-              <button className="linkbtn small">Redo check-in</button>
+              <SubmitButton className="linkbtn small">Redo check-in</SubmitButton>
             </form>
           </div>
           <p style={{ margin: 0 }}>{tip.text}</p>
@@ -55,20 +56,20 @@ export default async function Bookings({ searchParams }: { searchParams: Promise
             No bookings yet.
           </p>
         ) : (
-          <table>
+          <table className="bookings">
             <thead>
               <tr>
                 <th>When</th>
                 <th>Meeting</th>
                 <th>Guest</th>
-                <th></th>
+                <th><span className="sr-only">Actions</span></th>
               </tr>
             </thead>
             <tbody>
               {rows.map((b) => (
-                <tr key={b.id} style={b.status !== "confirmed" ? { opacity: 0.55 } : undefined}>
-                  <td style={{ whiteSpace: "nowrap" }}>
-                    {fmt(b.start_at)}
+                <tr key={b.id} className={b.status !== "confirmed" ? "cancelled" : undefined}>
+                  <td className="when" style={{ whiteSpace: "nowrap" }}>
+                    <span className="when-time">{fmt(b.start_at)}</span>
                     {b.status !== "confirmed" && (
                       <>
                         {" "}
@@ -80,7 +81,7 @@ export default async function Bookings({ searchParams }: { searchParams: Promise
                     {b.event_title}
                     {b.meet_link && (
                       <div className="small">
-                        <a href={b.meet_link} target="_blank" rel="noreferrer">
+                        <a className="tap-link" href={b.meet_link} target="_blank" rel="noreferrer">
                           Meet link
                         </a>
                       </div>
@@ -103,11 +104,11 @@ export default async function Bookings({ searchParams }: { searchParams: Promise
                     {b.walk_ok && <div className="small" style={{ marginTop: 4 }}>Up for a walking call</div>}
                     {b.notes && <div className="small" style={{ whiteSpace: "pre-wrap", marginTop: 4 }}>{b.notes}</div>}
                   </td>
-                  <td style={{ textAlign: "right" }}>
+                  <td className="actions" style={{ textAlign: "right" }}>
                     {b.status === "confirmed" && b.start_at > new Date() && (
                       <form action={cancelBookingAction}>
                         <input type="hidden" name="id" value={b.id} />
-                        <ConfirmButton message={`Cancel ${b.event_title} with ${b.guest_name}? Google will email them a cancellation.`}>
+                        <ConfirmButton pending="Cancelling..." message={`Cancel ${b.event_title} with ${b.guest_name}? Google will email them a cancellation.`}>
                           Cancel
                         </ConfirmButton>
                       </form>

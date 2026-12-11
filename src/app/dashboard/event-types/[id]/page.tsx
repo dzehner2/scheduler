@@ -1,3 +1,4 @@
+import SubmitButton from "@/components/SubmitButton";
 import { DateTime } from "luxon";
 import { notFound } from "next/navigation";
 import BrandFields from "@/components/BrandFields";
@@ -309,7 +310,7 @@ export default async function EditEventType({
         />
 
         <div className="row spread">
-          <button className="btn">Save</button>
+          <SubmitButton pending="Saving...">Save</SubmitButton>
         </div>
       </form>
       {existing && (

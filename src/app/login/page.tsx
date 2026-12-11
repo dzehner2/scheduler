@@ -11,6 +11,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
     <main className="container narrow">
       <div className="card stack hero enter" style={{ marginTop: 64 }}>
         <Logo />
+        <h1 className="sr-only">Sign in to Landline</h1>
         <p className="muted">Sign in with the Google account you signed up with.</p>
         {error && <div className="alert error">{error}</div>}
         <a className="btn" href="/api/auth/google?mode=login">

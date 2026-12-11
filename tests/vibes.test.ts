@@ -51,7 +51,26 @@ describe("vibe library", () => {
       const s = VIBES[id].spec;
       if (!s) continue;
       const st = specStyle(s);
-      expect(contrast(st["--nav-active"], st["--nav-bg"])).toBeGreaterThanOrEqual(3);
+      expect(contrast(st["--nav-active"], st["--nav-bg"])).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(st["--nav-text"], st["--nav-bg"])).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+  it("keeps menu text and the active tab readable on the six original vibes", async () => {
+    const { contrast } = await import("../src/lib/vibeKit");
+    const { readFileSync } = await import("node:fs");
+    const css = readFileSync("src/app/globals.css", "utf8");
+    const root = css.match(/:root \{([\s\S]*?)\n\}/)![1];
+    const val = (block: string, name: string) => block.match(new RegExp(`--${name}:\\s*(#[0-9a-f]{6})`, "i"))?.[1];
+    const blocks: [string, string][] = [["mall", root]];
+    for (const m of css.matchAll(/\.(vibe-[a-z-]+) \{([\s\S]*?)\n\}/g)) if (m[2].includes("--nav-bg")) blocks.push([m[1], m[2]]);
+    expect(blocks.length).toBeGreaterThanOrEqual(6);
+    for (const [name, block] of blocks) {
+      const bg = val(block, "nav-bg")!;
+      const text = val(block, "nav-text") ?? val(block, "text")!;
+      const active = val(block, "nav-active") ?? (block.includes("--nav-active: var(--purple)") ? val(root, "purple") : undefined);
+      expect(active, name).toBeTruthy();
+      expect(contrast(text, bg), `${name} menu text`).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(active!, bg), `${name} active tab`).toBeGreaterThanOrEqual(4.5);
     }
   });
   it("never names a show, character or catchphrase in guest-facing copy", () => {

@@ -1,3 +1,4 @@
+import SubmitButton from "@/components/SubmitButton";
 import { notFound } from "next/navigation";
 import { getEventType, type EventType } from "@/lib/eventTypes";
 import { COMMON_PROMPTS, MAX_ANSWER, MAX_NOTE, TOUCHES, type TouchId } from "@/lib/personalize";
@@ -127,7 +128,7 @@ export default async function Personalize({
           </div>
         ))}
         <div className="row">
-          <button className="btn">Save personal touches</button>
+          <SubmitButton pending="Saving...">Save personal touches</SubmitButton>
           <a href="/dashboard/event-types" className="small">
             Skip for now
           </a>

@@ -1,3 +1,4 @@
+import SubmitButton from "@/components/SubmitButton";
 import Link from "next/link";
 import Logo from "@/components/Logo";
 import NavLinks from "@/components/NavLinks";
@@ -27,10 +28,11 @@ export default async function DashboardLayout({ children }: { children: React.Re
       <nav className="nav">
         <div className="container">
           <Link href="/dashboard" className="navlogo"><Logo size="sm" /></Link>
-          <NavLinks admin={me.role === "admin"} />
-          <form action="/api/auth/logout" method="post">
-            <button className="linkbtn" title={me.email}>Sign out</button>
-          </form>
+          <NavLinks admin={me.role === "admin"}>
+            <form action="/api/auth/logout" method="post">
+              <SubmitButton className="linkbtn" title={me.email} pending="Signing out...">Sign out</SubmitButton>
+            </form>
+          </NavLinks>
         </div>
       </nav>
       <div className="workspace">

@@ -118,6 +118,14 @@ export default async function Privacy() {
             sees or stores card details; Stripe&apos;s privacy policy applies to the payment.
           </p>
 
+          <h2>Bug reports</h2>
+          <p>
+            Signed-in users can send a bug report with an optional screenshot. We keep the report, the screenshot,
+            your email, the Landline page you were on and your browser type so we can fix the problem. Only the
+            Landline team can see reports. A screenshot can show whatever was on your screen, so crop out anything
+            you would rather not share. Reports are deleted if your account is removed.
+          </p>
+
           <h2>Movie clips</h2>
           <p>
             The homepage, and booking pages with a movie moment, can play short movie clips from YouTube. Nothing is loaded from YouTube until you press PLAY,

@@ -12,6 +12,7 @@ const links = [
 const adminLinks = [
   { href: "/dashboard/users", label: "Users" },
   { href: "/dashboard/waitlist", label: "Waitlist" },
+  { href: "/dashboard/bugs", label: "Bugs" },
 ];
 
 /** Dashboard menu. On phones it folds behind a Menu button; `children` (sign out) goes at the end. */

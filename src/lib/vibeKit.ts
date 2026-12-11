@@ -22,6 +22,7 @@ export const FONTS = {
   audiowide: { css: "var(--font-audiowide)", label: "Audiowide: tech, gadgets, racing", upper: false },
   righteous: { css: "var(--font-righteous)", label: "Righteous: retro diner, groovy", upper: false },
   "rubik-mono": { css: "var(--font-rubik-mono)", label: "Rubik Mono One: bold block letters, hip-hop flyers", upper: true },
+  abril: { css: "var(--font-abril)", label: "Abril Fatface: gold-leaf tavern sign, classic neighborhood bar", upper: false },
 } as const;
 
 export type FontId = keyof typeof FONTS;
@@ -63,6 +64,7 @@ export const PAIRING: Record<FontId, { body: BodyFontId; enter: string }> = {
   audiowide: { body: "space-mono", enter: "scan" },
   righteous: { body: "fraunces", enter: "pop" },
   "rubik-mono": { body: "kanit", enter: "pop" },
+  abril: { body: "garamond", enter: "settle" },
 };
 export const FONT_IDS = Object.keys(FONTS) as FontId[];
 
@@ -85,6 +87,7 @@ export const PATTERNS = {
   splat: "slime splats and drips",
   pixels: "8-bit pixel blocks",
   graph: "graph paper",
+  wood: "dark wood paneling under a warm lamp glow",
 } as const;
 
 export type PatternId = keyof typeof PATTERNS;
@@ -241,6 +244,16 @@ export function patternCss(p: PatternId, c: VibeColors): PatternCss {
       return tile(svg(`<rect x='10' y='10' width='10' height='10' fill='${a}' opacity='.6'/><rect x='80' y='30' width='10' height='10' fill='${b}' opacity='.6'/><rect x='40' y='80' width='10' height='10' fill='${y}' opacity='.6'/><rect x='110' y='100' width='10' height='10' fill='${a}' opacity='.4'/><rect x='20' y='120' width='10' height='10' fill='${b}' opacity='.4'/>`, 140, 140), "140px 140px");
     case "graph":
       return tile(`linear-gradient(${b}2e 1px, transparent 1px), linear-gradient(90deg, ${b}2e 1px, transparent 1px), linear-gradient(${b}14 1px, transparent 1px), linear-gradient(90deg, ${b}14 1px, transparent 1px)`, "60px 60px, 60px 60px, 12px 12px, 12px 12px");
+    case "wood": {
+      const grain = mix(c.pageBg, "#ffffff", 0.14);
+      return {
+        image: `radial-gradient(ellipse at 50% -8%, ${y}4d, transparent 55%), repeating-linear-gradient(90deg, #00000040 0 3px, transparent 3px 96px), ${svg(`<g fill='none' stroke='${grain}' stroke-width='1.2' opacity='.6'><path d='M14 0 q6 40 0 80 t0 80 t0 80'/><path d='M40 0 q-5 50 2 100 t-2 140'/><path d='M64 0 q4 30 -1 70 t3 90 t-2 80'/><path d='M84 0 q-3 60 2 120 t-1 120'/></g>`, 96, 240)}`,
+        size: "auto, auto, 96px 240px",
+        repeat: "no-repeat, repeat, repeat",
+        position: "0 0",
+        attach: "scroll",
+      };
+    }
   }
 }
 
@@ -251,6 +264,7 @@ export function specStyle(spec: VibeSpec): Record<string, string> {
   const navText = readable(c.navBg);
   const navLogo = contrast(c.accent3, c.navBg) >= 3 ? c.accent3 : contrast(c.accent, c.navBg) >= 3 ? c.accent : navText;
   const logo = contrast(c.accent, "#ffffff") >= 3 ? c.accent : darkenFor(c.accent, 3);
+  const navActive = [c.accent, c.accent3, c.accent2].find((x) => contrast(x, c.navBg) >= 3) ?? navText;
   return {
     "--page-bg": c.pageBg,
     "--soft-bg": c.softBg,
@@ -279,6 +293,7 @@ export function specStyle(spec: VibeSpec): Record<string, string> {
     "--nav-bg": c.navBg,
     "--nav-text": navText,
     "--nav-logo": navLogo,
+    "--nav-active": navActive,
     "--page-pattern": p.image,
     "--page-pattern-size": p.size,
     "--page-repeat": p.repeat,

@@ -19,7 +19,8 @@ export type SpecVibeId =
   | "slime-time"
   | "beach-day"
   | "neighborhood"
-  | "science-lab";
+  | "science-lab"
+  | "corner-pub";
 export type VibeId = ClassVibeId | SpecVibeId;
 
 export interface Vibe {
@@ -218,6 +219,18 @@ export const VIBES: Record<VibeId, Vibe> = {
     pattern: "graph",
     colors: { pageBg: "#dff6ff", softBg: "#f1fbff", ink: "#0d1b2a", accent: "#ff5a1f", accent2: "#00a3e0", accent3: "#ffd23f", link: "#0059b3", led: "#39ff14", ledBg: "#0d1b2a", navBg: "#0d1b2a" },
   }),
+  "corner-pub": spec({
+    id: "corner-pub",
+    name: "Corner Pub",
+    blurb: "Dark wood, brass rails, green lamps and a gold-leaf sign. Warm, come-as-you-are neighborhood bar energy.",
+    tagline: "Pull up a stool. Your usual?",
+    pick: "Pick a time to pull up a stool",
+    done: "Your seat's saved!",
+    font: "abril",
+    pattern: "wood",
+    radius: 4,
+    colors: { pageBg: "#2a1a12", softBg: "#f6efe2", ink: "#2b1a10", accent: "#1f5c3a", accent2: "#b8862f", accent3: "#e9c46a", link: "#7a2e1d", led: "#f2c46d", ledBg: "#1b100a", navBg: "#1f3d2b" },
+  }),
 };
 
 export const VIBE_IDS = Object.keys(VIBES) as VibeId[];
@@ -248,7 +261,8 @@ const MATCHERS: [VibeId, string[]][] = [
   ["neighborhood", ["mister rogers", "mr. rogers", "mr rogers", "sesame street", "reading rainbow", "fraggle", "muppet", "shining time", "lamb chop", "barney", "zoobilee", "today's special", "eureeka", "pee-wee", "pee wee", "wonderful world of disney", "3-2-1 contact", "electric company"]],
   ["science-lab", ["bill nye", "beakman", "magic school bus", "mr. wizard", "mr wizard", "newton's apple", "square one", "ghostwriter", "where in the world is carmen", "carmen sandiego", "zoom"]],
   ["space", ["star trek", "battlestar", "buck rogers", "babylon 5", "quantum leap", "lost in space", "stargate", "red dwarf", "jetsons", "captain power", "silverhawks", "galaxy rangers", "starcom", "dr. who", "doctor who", "space cases", "alien nation", "farscape", "mystery science", "the v ", "3rd rock"]],
-  ["sitcom", ["full house", "family ties", "cosby", "cheers", "growing pains", "who's the boss", "whos the boss", "seinfeld", "friends", "home improvement", "roseanne", "wonder years", "family matters", "married with children", "married... with children", "alf", "perfect strangers", "frasier", "boy meets world", "step by step", "night court", "newhart", "facts of life", "diff'rent strokes", "different strokes", "webster", "mama's family", "designing women", "murphy brown", "wings", "everybody loves raymond", "king of the hill", "the simpsons", "simpsons", "the nanny", "coach", "empty nest", "full house"]],
+  ["corner-pub", ["cheers", "taxi", "wkrp", "barney miller"]],
+  ["sitcom", ["full house", "family ties", "cosby", "growing pains", "who's the boss", "whos the boss", "seinfeld", "friends", "home improvement", "roseanne", "wonder years", "family matters", "married with children", "married... with children", "alf", "perfect strangers", "frasier", "boy meets world", "step by step", "night court", "newhart", "facts of life", "diff'rent strokes", "different strokes", "webster", "mama's family", "designing women", "murphy brown", "wings", "everybody loves raymond", "king of the hill", "the simpsons", "simpsons", "the nanny", "coach", "empty nest", "full house"]],
   ["mall", ["saved by the bell", "fame", "punky brewster", "degrassi", "blossom", "sweet valley", "dawson", "my so-called life", "kids incorporated", "jem", "square pegs", "parker lewis", "head of the class", "mtv", "hey dude", "sabrina", "7th heaven", "daria", "beavis"]],
   ["saturday", ["ninja turtles", "tmnt", "transformers", "g.i. joe", "gi joe", "smurfs", "care bears", "ducktales", "duck tales", "rescue rangers", "chip 'n dale", "chip n dale", "talespin", "tale spin", "animaniacs", "tiny toons", "pinky and the brain", "muppet babies", "inspector gadget", "captain planet", "power rangers", "x-men", "spider-man", "spiderman", "voltron", "ghostbusters", "alvin", "garfield", "looney", "bugs bunny", "my little pony", "strawberry shortcake", "rainbow brite", "dinosaurs", "bobby's world", "dexter", "powerpuff", "johnny bravo", "cartoon", "pokemon", "pokémon", "sailor moon", "dragon ball"]],
 ];

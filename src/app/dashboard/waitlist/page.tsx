@@ -28,7 +28,7 @@ export default async function Waitlist() {
           </a>
         )}
       </div>
-      <div className="card" style={{ padding: 0, overflowX: "auto" }}>
+      <div className="card" style={{ padding: 0, overflowX: "auto" }} tabIndex={0} role="region" aria-label="Waitlist">
         {rows.length === 0 ? (
           <p className="muted" style={{ padding: 20, margin: 0 }}>
             No sign-ups yet. Share your sign-up page to start the list.
@@ -40,7 +40,7 @@ export default async function Waitlist() {
                 <th>Signed up</th>
                 <th>Name</th>
                 <th>Use</th>
-                <th></th>
+                <th><span className="sr-only">Actions</span></th>
               </tr>
             </thead>
             <tbody>

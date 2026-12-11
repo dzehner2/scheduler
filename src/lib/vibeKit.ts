@@ -264,7 +264,8 @@ export function specStyle(spec: VibeSpec): Record<string, string> {
   const navText = readable(c.navBg);
   const navLogo = contrast(c.accent3, c.navBg) >= 3 ? c.accent3 : contrast(c.accent, c.navBg) >= 3 ? c.accent : navText;
   const logo = contrast(c.accent, "#ffffff") >= 3 ? c.accent : darkenFor(c.accent, 3);
-  const navActive = [c.accent, c.accent3, c.accent2].find((x) => contrast(x, c.navBg) >= 3) ?? navText;
+  // 4.5:1 so the current tab reads as normal-size text against the bar.
+  const navActive = [c.accent, c.accent3, c.accent2].find((x) => contrast(x, c.navBg) >= 4.5) ?? navText;
   return {
     "--page-bg": c.pageBg,
     "--soft-bg": c.softBg,

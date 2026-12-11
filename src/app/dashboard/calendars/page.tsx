@@ -1,3 +1,4 @@
+import SubmitButton from "@/components/SubmitButton";
 import { db } from "@/lib/db";
 import { config } from "@/lib/config";
 import { getSettings } from "@/lib/eventTypes";
@@ -77,7 +78,7 @@ export default async function Calendars({
               )}
               <form action={refreshCalendars}>
                 <input type="hidden" name="accountId" value={id} />
-                <button className="btn secondary small">Refresh list</button>
+                <SubmitButton className="btn secondary small" pending="Refreshing...">Refresh list</SubmitButton>
               </form>
               <form action={disconnectAccount}>
                 <input type="hidden" name="accountId" value={id} />
@@ -107,7 +108,7 @@ export default async function Calendars({
                       <span className={c.check_conflicts ? "badge ok" : "badge"}>
                         {c.check_conflicts ? "Checked for conflicts" : "Ignored"}
                       </span>
-                      <button className="btn secondary small">{c.check_conflicts ? "Ignore" : "Check"}</button>
+                      <SubmitButton className="btn secondary small" pending="Saving...">{c.check_conflicts ? "Ignore" : "Check"}</SubmitButton>
                     </form>
                   </td>
                 </tr>
@@ -137,7 +138,7 @@ export default async function Calendars({
           <div className="row" style={{ flexWrap: "nowrap" }}>
             <span className="muted small" style={{ whiteSpace: "nowrap" }}>{config.appUrl.replace(/^https?:\/\//, "")}/</span>
             <input name="handle" type="text" defaultValue={me.handle ?? ""} pattern="[a-z0-9][a-z0-9\-]{1,30}" required aria-label="Your address" />
-            <button className="btn secondary small">Save</button>
+            <SubmitButton className="btn secondary small" pending="Saving...">Save</SubmitButton>
           </div>
         </form>
       )}
@@ -192,7 +193,7 @@ export default async function Calendars({
           </div>
         </div>
         <div>
-          <button className="btn">Save settings</button>
+          <SubmitButton pending="Saving...">Save settings</SubmitButton>
         </div>
       </form>
       {me.role === "user" && (

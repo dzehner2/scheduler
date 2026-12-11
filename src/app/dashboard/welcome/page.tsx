@@ -1,3 +1,4 @@
+import SubmitButton from "@/components/SubmitButton";
 import VibePicker from "@/components/VibePicker";
 import { getSettings } from "@/lib/eventTypes";
 import { requireUser } from "@/lib/session";
@@ -81,7 +82,7 @@ export default async function Welcome({
           />
         </div>
         <div>
-          <button className="btn">Show me my vibe</button>
+          <SubmitButton pending="Finding your vibe... (this can take a few seconds)">Show me my vibe</SubmitButton>
           <span className="small muted" style={{ marginLeft: 10 }}>
             New designs take a few seconds.
           </span>

@@ -1,3 +1,4 @@
+import SubmitButton from "@/components/SubmitButton";
 import { saveCheckIn } from "@/app/dashboard/actions";
 
 const QUESTIONS = [
@@ -30,10 +31,10 @@ export default function CheckInCard() {
         </fieldset>
       ))}
       <div className="row">
-        <button className="btn">Check in</button>
-        <button className="btn secondary small" name="skip" value="1" formNoValidate>
+        <SubmitButton pending="Saving...">Check in</SubmitButton>
+        <SubmitButton className="btn secondary small" name="skip" value="1" formNoValidate>
           Skip today
-        </button>
+        </SubmitButton>
       </div>
     </form>
   );

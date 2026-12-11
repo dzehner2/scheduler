@@ -1,3 +1,4 @@
+import SubmitButton from "@/components/SubmitButton";
 import { DateTime } from "luxon";
 import ConfirmButton from "@/components/ConfirmButton";
 import { db } from "@/lib/db";
@@ -39,7 +40,7 @@ export default async function Users({ searchParams }: { searchParams: Promise<{ 
       {error && <div className="alert error">{error}</div>}
       {saved && <div className="alert ok">Saved.</div>}
 
-      <div className="card" style={{ padding: 0, overflowX: "auto" }}>
+      <div className="card" style={{ padding: 0, overflowX: "auto" }} tabIndex={0} role="region" aria-label="Users">
         <table>
           <thead>
             <tr>
@@ -48,7 +49,7 @@ export default async function Users({ searchParams }: { searchParams: Promise<{ 
               <th>Links</th>
               <th>Upcoming and past bookings</th>
               <th>Joined</th>
-              <th></th>
+              <th><span className="sr-only">Actions</span></th>
             </tr>
           </thead>
           <tbody>
@@ -93,7 +94,7 @@ export default async function Users({ searchParams }: { searchParams: Promise<{ 
         </p>
         <div className="row" style={{ flexWrap: "nowrap" }}>
           <input name="signup_limit" type="number" min={0} max={100} defaultValue={limit} style={{ width: 120 }} aria-label="Open spots" />
-          <button className="btn secondary small">Save</button>
+          <SubmitButton className="btn secondary small" pending="Saving...">Save</SubmitButton>
         </div>
       </form>
     </>

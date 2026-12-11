@@ -1,4 +1,6 @@
+import DevEnergy from "@/components/DevEnergy";
 import DonateBox from "@/components/DonateBox";
+import EightiesMeter from "@/components/EightiesMeter";
 import FootprintMethod from "@/components/FootprintMethod";
 import { fmtKg, fmtKwh } from "@/lib/footprint";
 import { requireUser } from "@/lib/session";
@@ -31,8 +33,10 @@ export default async function MyFootprint() {
           Your share includes 1/{r.users} of building and hosting Landline ({r.months}{" "}
           {r.months === 1 ? "month" : "months"} so far). Whole app: {fmtKwh(r.total.kwh)}, {fmtKg(r.total.kgCo2)} CO2e.
         </p>
+        <EightiesMeter kwh={mine.kwh} title="Your share, in 1980s money" />
         <DonateBox cents={mine.cents} who="you" />
       </div>
+      <DevEnergy />
       <FootprintMethod />
     </>
   );

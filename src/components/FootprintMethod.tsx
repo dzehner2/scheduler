@@ -1,4 +1,5 @@
-import { ASSUMPTIONS as A, DONATE } from "@/lib/footprint";
+import { DEV_RATES as R } from "@/lib/devLog";
+import { ASSUMPTIONS as A, DONATE, fmtKwh } from "@/lib/footprint";
 
 /** The assumptions behind every footprint number, shown in plain language. */
 export default function FootprintMethod() {
@@ -14,8 +15,10 @@ export default function FootprintMethod() {
           <tr>
             <td>Building Landline with an AI coding assistant</td>
             <td>
-              about {A.buildKwh} kWh (could be 1 to 10). Roughly 500 long requests at about 5 Wh each; a short chatbot
-              answer is about 0.3 Wh (Epoch AI, 2025).
+              about {fmtKwh(A.buildKwh)} so far, added up from every shipped update. Each update counts{" "}
+              {R.baseRequests} AI requests plus {R.requestsPerFile} per file changed and one per {R.linesPerRequest}{" "}
+              lines, at about {R.whPerRequest} Wh each (a short chatbot answer is about 0.3 Wh, Epoch AI, 2025), plus{" "}
+              {R.kwhPerBuild * 1000} Wh per build and {R.testRunsPerUpdate} test runs. Could be half or double.
             </td>
           </tr>
           <tr>

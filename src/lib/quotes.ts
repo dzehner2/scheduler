@@ -9,6 +9,16 @@ export interface Quote {
   clip: { id: string; title: string; channel: string };
 }
 
+/**
+ * Shown only when a guest checks out on a subscription payment link (auto pay). Not in the rotation.
+ * From Ronco's own channel: the classic Ron Popeil spots on YouTube are all fan uploads.
+ */
+export const AUTOPAY_QUOTE: Quote = {
+  line: "Set it and forget it!",
+  source: "Ron Popeil, Ronco Showtime Rotisserie",
+  clip: { id: "YcXaZY7dZRk", title: "Ronco Showtime Rotisserie 6000 Platinum Series", channel: "Ronco" },
+};
+
 export const QUOTES: Quote[] = [
   {
     line: "E.T. phone home.",

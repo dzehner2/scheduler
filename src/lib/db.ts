@@ -101,6 +101,8 @@ alter table event_types add column if not exists payment_label text not null def
 alter table event_types add column if not exists payment_url_after text not null default '';
 alter table event_types add column if not exists payment_label_after text not null default '';
 alter table event_types add column if not exists payment_switch_at timestamptz;
+-- The payment link is a subscription on auto pay (shows the set-it-and-forget-it clip at checkout)
+alter table event_types add column if not exists payment_recurring boolean not null default false;
 
 -- Group sessions: one fixed date and time with a seat limit
 alter table event_types add column if not exists kind text not null default 'one_on_one';

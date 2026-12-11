@@ -321,5 +321,5 @@ export async function groupSeatsLeft(t: EventType): Promise<number> {
 /** Payment link for a specific booking, pre-filled for that guest. */
 export function paymentForBooking(t: EventType, b: Pick<BookingRow, "id" | "guest_email" | "created_at">) {
   const pay = paymentFor(t, new Date(b.created_at));
-  return pay ? { url: personalizePaymentUrl(pay.url, b.guest_email, b.id), label: pay.label } : null;
+  return pay ? { url: personalizePaymentUrl(pay.url, b.guest_email, b.id), label: pay.label, recurring: pay.recurring } : null;
 }

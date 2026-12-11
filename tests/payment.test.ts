@@ -26,4 +26,8 @@ describe("payment links", () => {
     expect(u.searchParams.get("client_reference_id")).toBe("b-123");
     expect(personalizePaymentUrl("https://pay.example.com/x", "pat@x.test", "b")).toBe("https://pay.example.com/x");
   });
+  it("marks subscription links on auto pay", () => {
+    expect(paymentFor(link)?.recurring).toBe(false);
+    expect(paymentFor({ ...link, payment_recurring: true })?.recurring).toBe(true);
+  });
 });

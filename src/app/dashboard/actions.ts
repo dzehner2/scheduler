@@ -154,6 +154,7 @@ export async function saveEventType(form: FormData) {
       payment_url_after,
       payment_label_after: String(form.get("payment_label_after") ?? "").trim().slice(0, 20),
       payment_switch_at,
+      payment_recurring: !!payment_url && form.get("payment_recurring") === "on",
     };
     const location_type = String(form.get("location_type"));
     if (!["meet", "phone", "in_person", "custom"].includes(location_type)) throw new Error("Choose a location.");

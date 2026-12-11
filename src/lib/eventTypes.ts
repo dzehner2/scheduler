@@ -52,6 +52,8 @@ export interface EventType {
   payment_url_after: string;
   payment_label_after: string;
   payment_switch_at: Date | null;
+  /** The payment link is a subscription on auto pay. */
+  payment_recurring: boolean;
   // Group sessions
   kind: "one_on_one" | "group";
   group_start: Date | null;
@@ -59,11 +61,15 @@ export interface EventType {
 }
 
 /** The payment link that applies right now, if any. */
-export function paymentFor(t: Pick<EventType, "payment_url" | "payment_label" | "payment_url_after" | "payment_label_after" | "payment_switch_at">, now = new Date()): { url: string; label: string } | null {
+export function paymentFor(
+  t: Pick<EventType, "payment_url" | "payment_label" | "payment_url_after" | "payment_label_after" | "payment_switch_at"> &
+    Partial<Pick<EventType, "payment_recurring">>,
+  now = new Date(),
+): { url: string; label: string; recurring: boolean } | null {
   const after = t.payment_switch_at && now >= new Date(t.payment_switch_at) && t.payment_url_after;
   const url = after ? t.payment_url_after : t.payment_url;
   const label = after ? t.payment_label_after : t.payment_label;
-  return url ? { url, label } : null;
+  return url ? { url, label, recurring: !!t.payment_recurring } : null;
 }
 
 /**

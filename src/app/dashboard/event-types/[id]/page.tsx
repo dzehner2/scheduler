@@ -63,6 +63,7 @@ const DEFAULTS: Omit<EventType, "id" | "user_id"> = {
   payment_url_after: "",
   payment_label_after: "",
   payment_switch_at: null,
+  payment_recurring: false,
   kind: "one_on_one",
   group_start: null,
   capacity: null,
@@ -230,6 +231,10 @@ export default async function EditEventType({
               <label htmlFor="payment_label">Price shown</label>
               <input id="payment_label" name="payment_label" type="text" maxLength={20} defaultValue={t.payment_label} placeholder="$250" />
             </div>
+            <label className="row" style={{ fontWeight: 400, gridColumn: "1 / -1" }}>
+              <input type="checkbox" name="payment_recurring" defaultChecked={t.payment_recurring} /> This is a
+              subscription on auto pay (guests get a set-it-and-forget-it moment when they check out)
+            </label>
             <div>
               <label htmlFor="payment_switch_at">Price changes on (optional)</label>
               <input id="payment_switch_at" name="payment_switch_at" type="date" defaultValue={switchLocal} />

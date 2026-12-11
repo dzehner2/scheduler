@@ -11,7 +11,7 @@ interface Props {
   past: boolean;
   rebookPath: string | null;
   branded?: boolean;
-  payment?: { url: string; label: string } | null;
+  payment?: { url: string; label: string; recurring?: boolean } | null;
 }
 
 export default function ManageBooking(p: Props) {
@@ -49,7 +49,11 @@ export default function ManageBooking(p: Props) {
       {p.payment && !cancelled && !p.past && (
         <div className="pay-box">
           <strong>Payment{p.payment.label ? ` (${p.payment.label})` : ""}</strong>
-          <p className="small" style={{ margin: "4px 0 10px" }}>If you haven&apos;t paid yet, you can do it here.</p>
+          <p className="small" style={{ margin: "4px 0 10px" }}>
+            {p.payment.recurring
+              ? "This is a subscription on auto pay. If you haven't started it yet, you can do it here."
+              : "If you haven't paid yet, you can do it here."}
+          </p>
           <a className="btn" href={p.payment.url} target="_blank" rel="noopener noreferrer">
             Pay{p.payment.label ? ` ${p.payment.label}` : ""}
           </a>

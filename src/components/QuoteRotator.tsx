@@ -1,15 +1,17 @@
 "use client";
 import { useEffect, useState } from "react";
-import { isVideoId, QUOTES } from "@/lib/quotes";
+import { isVideoId, QUOTES as ALL, type Quote } from "@/lib/quotes";
 
 const EVERY_MS = 7000;
 
 /**
  * VHS-style quote with a PLAY button for the real clip.
- * `only`: show just that clip's quote (no rotation). `compact`: sized for a booking page side panel.
+ * `only`: show just that clip's quote (no rotation). `quote`: show this one quote, even one outside
+ * the rotation. `compact`: sized for a booking page side panel.
  */
-export default function QuoteRotator({ only, compact = false }: { only?: string; compact?: boolean } = {}) {
-  const fixed = only ? QUOTES.findIndex((q) => q.clip.id === only) : -1;
+export default function QuoteRotator({ only, quote, compact = false }: { only?: string; quote?: Quote; compact?: boolean } = {}) {
+  const QUOTES = quote ? [quote] : ALL;
+  const fixed = quote ? 0 : only ? QUOTES.findIndex((q) => q.clip.id === only) : -1;
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
   const [hover, setHover] = useState(false);

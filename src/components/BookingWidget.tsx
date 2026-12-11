@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { FEELINGS, GUEST_TIPS, type Feeling } from "@/lib/wellbeing";
 import { MAX_ANSWER, MAX_GOAL, sameAnswer } from "@/lib/personalize";
 import QuoteRotator from "@/components/QuoteRotator";
+import { AUTOPAY_QUOTE } from "@/lib/quotes";
 import { joinDays } from "@/lib/invite";
 
 interface Props {
@@ -86,7 +87,8 @@ export default function BookingWidget(p: Props) {
   const [step, setStep] = useState<Step>("pick");
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
-  const [result, setResult] = useState<{ id: string; token: string; payment?: { url: string; label: string } | null } | null>(null);
+  const [result, setResult] = useState<{ id: string; token: string; payment?: { url: string; label: string; recurring?: boolean } | null } | null>(null);
+  const [checkedOut, setCheckedOut] = useState(false);
   const [commonAnswer, setCommonAnswer] = useState("");
   const host = p.hostName || "your host";
   const [autoAdvance, setAutoAdvance] = useState(6);
@@ -408,10 +410,26 @@ export default function BookingWidget(p: Props) {
                 <p className="small" style={{ margin: "4px 0 10px" }}>
                   Your {p.group ? "seat is" : "time is"} held. Paying completes your booking. The link is in your
                   calendar invite too.
+                  {result.payment.recurring && " This is a subscription on auto pay, so it renews on its own."}
                 </p>
-                <a className="btn" href={result.payment.url} target="_blank" rel="noopener noreferrer">
-                  Pay{result.payment.label ? ` ${result.payment.label}` : ""}
+                <a
+                  className="btn"
+                  href={result.payment.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => setCheckedOut(true)}
+                >
+                  {result.payment.recurring ? "Start auto pay" : "Pay"}
+                  {result.payment.label ? ` ${result.payment.label}` : ""}
                 </a>
+                {result.payment.recurring && checkedOut && (
+                  <div className="autopay enter">
+                    <p className="small" style={{ margin: "12px 0 6px" }}>
+                      Checkout opened in a new tab. Once it&apos;s done, you can set it and forget it.
+                    </p>
+                    <QuoteRotator quote={AUTOPAY_QUOTE} compact />
+                  </div>
+                )}
               </div>
             )}
             <p className="small">

@@ -24,7 +24,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const [{ count }] = await sql<{ count: number }[]>`select count(*)::int as count from calendars c join accounts a on a.id = c.account_id where c.check_conflicts and a.user_id = ${me.id}`;
 
   return (
-    <div className={vibe.className} style={vibe.style as React.CSSProperties}>
+    <div className={`vibe-page ${vibe.className}`} style={vibe.style as React.CSSProperties} data-vibe-root>
       <nav className="nav">
         <div className="container">
           <Link href="/dashboard" className="navlogo"><Logo size="sm" /></Link>

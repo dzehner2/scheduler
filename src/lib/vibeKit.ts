@@ -88,6 +88,7 @@ export const PATTERNS = {
   pixels: "8-bit pixel blocks",
   graph: "graph paper",
   wood: "dark wood paneling under a warm lamp glow",
+  cats: "cat things: paw prints, yarn balls, fish bones, lasagna and coffee mugs over soft tabby stripes",
 } as const;
 
 export type PatternId = keyof typeof PATTERNS;
@@ -251,6 +252,31 @@ export function patternCss(p: PatternId, c: VibeColors): PatternCss {
         size: "auto, auto, 96px 240px",
         repeat: "no-repeat, repeat, repeat",
         position: "0 0",
+        attach: "scroll",
+      };
+    }
+    case "cats": {
+      const paw = (x: number, y: number, r: number) =>
+        `<g transform='translate(${x} ${y}) rotate(${r})'><ellipse cx='0' cy='6' rx='9' ry='7.5'/><ellipse cx='-10' cy='-6' rx='3.6' ry='4.6'/><ellipse cx='-3.5' cy='-11' rx='3.6' ry='4.6'/><ellipse cx='3.5' cy='-11' rx='3.6' ry='4.6'/><ellipse cx='10' cy='-6' rx='3.6' ry='4.6'/></g>`;
+      const art = [
+        // paw prints walking across the tile
+        `<g fill='${k}' opacity='.16'>${paw(30, 40, -20)}${paw(62, 22, -10)}${paw(196, 214, 25)}${paw(226, 190, 35)}</g>`,
+        // ball of yarn with a loose thread
+        `<g transform='translate(186 64)'><circle r='20' fill='${b}' opacity='.85'/><g fill='none' stroke='#ffffff' stroke-width='2' opacity='.7'><path d='M-17 -8 q17 10 34 0'/><path d='M-15 8 q15 -14 32 -4'/><path d='M-6 -19 q10 18 2 38'/></g><path d='M18 10 q22 18 4 34 t10 28' fill='none' stroke='${b}' stroke-width='2.5' opacity='.85'/></g>`,
+        // fish bone
+        `<g transform='translate(70 128) rotate(-12)' fill='none' stroke='${k}' stroke-width='3' stroke-linecap='round' opacity='.35'><circle cx='-26' cy='0' r='7'/><path d='M-19 0 h40 l10 -9 m-10 9 l10 9'/><path d='M-10 -8 v16 M0 -9 v18 M10 -8 v16'/></g>`,
+        // a slice of lasagna: noodle, sauce and cheese layers
+        `<g transform='translate(150 152) rotate(6)'><rect x='0' y='0' width='46' height='30' rx='3' fill='${y}'/><rect x='0' y='7' width='46' height='5' fill='${a}'/><rect x='0' y='17' width='46' height='5' fill='${a}'/><path d='M0 0 q6 -6 12 0 t12 0 t12 0 t10 0' fill='${y}'/><rect x='0' y='0' width='46' height='30' rx='3' fill='none' stroke='${k}' stroke-width='2.5'/></g>`,
+        // coffee mug with steam
+        `<g transform='translate(34 196)'><rect x='0' y='0' width='26' height='28' rx='4' fill='#ffffff' stroke='${k}' stroke-width='2.5'/><path d='M26 6 h5 a6 6 0 0 1 0 14 h-5' fill='none' stroke='${k}' stroke-width='2.5'/><g fill='none' stroke='${k}' stroke-width='2' stroke-linecap='round' opacity='.35'><path d='M7 -5 q-4 -6 0 -12'/><path d='M17 -5 q-4 -6 0 -12'/></g></g>`,
+        // whisker dashes
+        `<g stroke='${k}' stroke-width='2' stroke-linecap='round' opacity='.25'><path d='M120 30 l18 -3 M120 37 h18 M120 44 l18 3'/></g>`,
+      ].join("");
+      return {
+        image: `${svg(art, 250, 250)}, repeating-linear-gradient(-28deg, transparent 0 34px, ${k}12 34px 50px, transparent 50px 84px)`,
+        size: "250px 250px, auto",
+        repeat: "repeat, repeat",
+        position: "0 0, 0 0",
         attach: "scroll",
       };
     }

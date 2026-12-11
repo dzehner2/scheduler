@@ -1,10 +1,28 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
 import SubmitButton from "@/components/SubmitButton";
 import { saveVibe } from "@/app/dashboard/actions";
-import { FONTS } from "@/lib/vibeKit";
+import { FONTS, specStyle } from "@/lib/vibeKit";
 import type { ResolvedVibe } from "@/lib/vibeResolve";
-import { VIBES, VIBE_IDS } from "@/lib/vibes";
+import { vibeClassName, VIBES, VIBE_IDS } from "@/lib/vibes";
 
-/** Radio grid of vibes with swatches and font samples. Works without JavaScript. */
+interface Option {
+  key: string;
+  name: string;
+  blurb: string;
+  swatch: string[];
+  font?: string;
+  tagline: string;
+  madeForYou: boolean;
+  className: string;
+  style: Record<string, string>;
+}
+
+/**
+ * Radio grid of vibes with swatches and font samples. Works without JavaScript.
+ * With JavaScript, choosing a vibe previews it live: colors, background graphics and fonts
+ * change across the page before it is saved.
+ */
 export default function VibePicker({
   current,
   custom,
@@ -17,20 +35,76 @@ export default function VibePicker({
   next?: string;
   button?: string;
 }) {
-  const options = [
-    ...(custom ? [{ key: custom.key, name: custom.name, blurb: custom.blurb, swatch: custom.swatch, font: custom.style["--display"], madeForYou: true }] : []),
+  const options: Option[] = [
+    ...(custom
+      ? [{ key: custom.key, name: custom.name, blurb: custom.blurb, tagline: custom.tagline, swatch: custom.swatch, font: custom.style["--display"], madeForYou: true, className: custom.className, style: custom.style }]
+      : []),
     ...VIBE_IDS.map((id) => {
       const v = VIBES[id];
-      return { key: id as string, name: v.name, blurb: v.blurb, swatch: v.swatch, font: v.spec ? FONTS[v.spec.font].css : undefined, madeForYou: false };
+      return {
+        key: id as string,
+        name: v.name,
+        blurb: v.blurb,
+        tagline: v.tagline,
+        swatch: v.swatch,
+        font: v.spec ? FONTS[v.spec.font].css : undefined,
+        madeForYou: false,
+        className: vibeClassName(id),
+        style: v.spec ? specStyle(v.spec) : {},
+      };
     }),
   ];
+
+  const [picked, setPicked] = useState(current);
+  const saved = useRef<{ el: HTMLElement; className: string; style: string } | null>(null);
+
+  // Remember the page's saved look so leaving without saving puts it back.
+  useEffect(() => {
+    const el = document.querySelector<HTMLElement>("[data-vibe-root]");
+    if (el) saved.current = { el, className: el.className, style: el.getAttribute("style") ?? "" };
+    return () => {
+      const s = saved.current;
+      if (s) {
+        s.el.className = s.className;
+        s.el.setAttribute("style", s.style);
+      }
+    };
+  }, []);
+
+  const preview = (key: string) => {
+    setPicked(key);
+    const s = saved.current;
+    const o = options.find((x) => x.key === key);
+    if (!s || !o) return;
+    s.el.className = `vibe-page ${o.className}`;
+    s.el.removeAttribute("style");
+    for (const [k, v] of Object.entries(o.style)) s.el.style.setProperty(k, v);
+  };
+
+  const pickedOption = options.find((o) => o.key === picked);
+  const pickedName = pickedOption?.name;
+  const pickedTagline = pickedOption?.tagline;
+
   return (
-    <form action={saveVibe} className="stack">
+    <form
+      action={saveVibe}
+      className="stack"
+      onSubmit={() => {
+        // Keep the previewed look once saved, instead of snapping back on unmount.
+        saved.current = null;
+      }}
+    >
       {next && <input type="hidden" name="next" value={next} />}
+      <div className="vibe-backdrop" aria-hidden="true">
+        <div className="vibe-backdrop-card">
+          <strong>{pickedName}</strong>
+          <span className="small">{pickedTagline}</span>
+        </div>
+      </div>
       <div className="vibe-grid" role="radiogroup" aria-label="Page vibe">
         {options.map((o) => (
           <label key={o.key} className={`vibe-option${o.madeForYou ? " made-for-you" : ""}`}>
-            <input type="radio" name="vibe" value={o.key} defaultChecked={o.key === current} />
+            <input type="radio" name="vibe" value={o.key} defaultChecked={o.key === current} onChange={() => preview(o.key)} />
             {o.madeForYou && <span className="badge ok">Made for you</span>}
             <span className="vibe-swatch" aria-hidden="true">
               {o.swatch.map((c, i) => (
@@ -42,8 +116,11 @@ export default function VibePicker({
           </label>
         ))}
       </div>
-      <div>
+      <div className="row vibe-save">
         <SubmitButton pending="Saving...">{button}</SubmitButton>
+        <span className="small muted" aria-live="polite">
+          {picked !== current && pickedName ? `Previewing ${pickedName}. Save to keep it.` : ""}
+        </span>
       </div>
     </form>
   );

@@ -80,7 +80,7 @@ const NAME_BY_PATTERN: Record<PatternId, string> = {
   confetti: "Confetti Pop", halftone: "Comic Strip", grid: "Neon Grid", stars: "Starlight", skyline: "City Lights",
   plaid: "Cozy Plaid", stripes: "Candy Stripes", sunset: "Sunset Strip", waves: "Ocean Breeze", zigzag: "Zigzag Jam",
   polka: "Polka Party", scanlines: "Late Night Broadcast", sparkle: "Sparkle Quest", splat: "Slime Splash",
-  pixels: "Pixel Party", graph: "Lab Notes", wood: "Back Booth",
+  pixels: "Pixel Party", graph: "Lab Notes", wood: "Back Booth", cats: "Cat Nap",
 };
 
 export function toSpec(d: Design, show: string): VibeSpec {

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { FEELINGS, GUEST_TIPS, type Feeling } from "@/lib/wellbeing";
 import { MAX_ANSWER, MAX_GOAL, sameAnswer } from "@/lib/personalize";
 import QuoteRotator from "@/components/QuoteRotator";
+import { joinDays } from "@/lib/invite";
 
 interface Props {
   /** null for the primary owner's root links */
@@ -25,6 +26,8 @@ interface Props {
   /** Personal touches turned on by the link owner. */
   /** Group session: one fixed time with limited seats. */
   group?: { start: string; seatsLeft: number; capacity: number } | null;
+  /** Days (YYYY-MM-DD) the host named in an invitation; the calendar opens on them. */
+  suggestedDays?: string[];
   personal?: {
     note: string;
     common: { prompt: string; hostAnswer: string } | null;
@@ -99,7 +102,10 @@ export default function BookingWidget(p: Props) {
     const z = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
     setZone(z);
     setZones(Intl.supportedValuesOf("timeZone"));
-    setWeekStart(DateTime.now().setZone(z).startOf("day"));
+    const todayZ = DateTime.now().setZone(z).startOf("day");
+    const firstSuggested = (p.suggestedDays ?? []).map((d) => DateTime.fromISO(d, { zone: z })).find((d) => d.isValid && d >= todayZ);
+    setWeekStart(firstSuggested && firstSuggested.diff(todayZ, "days").days < 7 ? todayZ : firstSuggested ?? todayZ);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const today = useMemo(() => DateTime.now().setZone(zone).startOf("day"), [zone]);
@@ -144,7 +150,9 @@ export default function BookingWidget(p: Props) {
   // Pick the first day with times, or jump ahead a week if this week is empty.
   useEffect(() => {
     if (!slots || !weekStart) return;
-    const first = days.find((d) => byDay.has(d.toISODate()!));
+    const suggested = new Set(p.suggestedDays ?? []);
+    const first =
+      days.find((d) => suggested.has(d.toISODate()!) && byDay.has(d.toISODate()!)) ?? days.find((d) => byDay.has(d.toISODate()!));
     if (first) {
       setDay((cur) => (cur && byDay.has(cur) ? cur : first.toISODate()));
     } else if (!loadError && autoAdvance > 0 && weekStart.plus({ days: 7 }) < lastDay) {
@@ -156,6 +164,23 @@ export default function BookingWidget(p: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [slots]);
 
+  const suggestedSet = useMemo(() => new Set(p.suggestedDays ?? []), [p.suggestedDays]);
+  const suggestedList = p.suggestedDays ?? [];
+  const suggestedLabel = (d: string) => {
+    const dt = DateTime.fromISO(d, { zone });
+    return dt.diff(today, "days").days < 7 ? dt.toFormat("cccc") : dt.toFormat("ccc, LLL d");
+  };
+  const shownDays = new Set(days.map((d) => d.toISODate()!));
+  const shownSuggested = suggestedList.filter((d) => shownDays.has(d));
+  const suggestedText =
+    suggestedList.length === 0 || slots === null
+      ? null
+      : `${host} suggested ${joinDays(suggestedList.map(suggestedLabel))}. ` +
+        (shownSuggested.some((d) => byDay.has(d))
+          ? "Look for the dot, or pick any open time."
+          : shownSuggested.length
+            ? "Those days just filled up, but here are other open times."
+            : "Use Next to get there, or pick any open time.");
   const canPrev = weekStart ? weekStart > today : false;
   const canNext = weekStart ? weekStart.plus({ days: 7 }) < lastDay : false;
   const fmtTime = (iso: string) => DateTime.fromISO(iso, { zone }).toFormat("h:mm a");
@@ -255,13 +280,20 @@ export default function BookingWidget(p: Props) {
               </div>
             </div>
             {formError && <div className="alert error">{formError}</div>}
+            {suggestedText && <p className="suggested-note">{suggestedText}</p>}
             {weekStart && <div className="month-label">{weekStart.toFormat("LLLL yyyy")}</div>}
             <div className="days enter-each" key={weekStart?.toISODate() ?? "wk"}>
               {days.map((d) => {
                 const key = d.toISODate()!;
                 const has = byDay.has(key);
                 return (
-                  <button key={key} className={`day${has ? " has" : ""}${day === key ? " sel" : ""}`} disabled={!has} onClick={() => setDay(key)}>
+                  <button
+                    key={key}
+                    className={`day${has ? " has" : ""}${day === key ? " sel" : ""}${has && suggestedSet.has(key) ? " suggested" : ""}`}
+                    disabled={!has}
+                    onClick={() => setDay(key)}
+                    aria-label={has && suggestedSet.has(key) ? `${d.toFormat("cccc, LLLL d")}, suggested by ${host}` : undefined}
+                  >
                     <small>{d.toFormat("ccc")}</small>
                     {d.toFormat("d")}
                     <small>{d.toFormat("LLL")}</small>

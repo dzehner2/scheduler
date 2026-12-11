@@ -44,6 +44,7 @@ The app has three parts:
    | `APP_SECRET` | a long random string, 32+ characters. A password manager's generator works. Do not change it later, or connected accounts must be reconnected. |
    | `OWNER_EMAIL` | the Google address you will sign in with. Several are allowed, separated by commas. |
    | `APP_URL` | your Vercel address, for example `https://playdate-dan.vercel.app` (no trailing slash) |
+   | `OAUTH_BASE_URL` | optional, only while moving to a new domain: the old address that Google's redirect URI still points to. Remove it once the new address is added in Google Cloud. |
    | `CONTACT_EMAIL` | the email to show on the privacy policy and terms pages (Google requires a contact) |
    | `ANTHROPIC_API_KEY` | optional: an Anthropic API key from console.anthropic.com. When someone's favorite show isn't one of the built-in vibes, Landline asks Claude to design a new one (about 2 to 5 cents per new show, saved and reused). Without it, people pick the closest built-in vibe instead. |
    | `COFFEE_URL` | optional: your tip page, for example `https://ko-fi.com/yourname`. Shows a Buy me a coffee button on `/signup`. |

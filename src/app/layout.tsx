@@ -34,6 +34,7 @@ import {
   VT323,
   Work_Sans,
 } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 import { siteVibe } from "@/lib/site";
 import "./globals.css";
 
@@ -93,6 +94,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang="en" className={fonts}>
       <body className={vibe.className} style={vibe.style as React.CSSProperties}>
         {children}
+        <Analytics />
       </body>
     </html>
   );

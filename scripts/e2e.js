@@ -508,6 +508,28 @@ const set = (q) => fetch(`${FAKE}/__set?${q}`);
   check((await (await fetch(`${FAKE}/__anthropic`)).json()).calls.length === 1, "a show's design is reused, not regenerated");
   await jpage.waitForSelector(".time", { timeout: 15000 }).catch(() => {});
   await jpage.screenshot({ path: `${OUT}/shot-jordan-page.png` });
+  // A bar sitcom gets the Corner Pub vibe (no Claude call needed)
+  await jp.goto(`${APP}/dashboard/welcome`);
+  await jp.fill("#favorite_show", "Cheers");
+  await jp.click("text=Show me my vibe");
+  await jp.waitForURL(/step=vibe/);
+  check((await jp.textContent("body")).includes("Corner Pub"), "a bar sitcom maps to the Corner Pub vibe");
+  check((await (await fetch(`${FAKE}/__anthropic`)).json()).calls.length === 1, "Corner Pub is built in, so no design is generated");
+  await jp.click("text=Looks good, keep going");
+  await jpage.goto(`${APP}/jordan/intro`);
+  await jpage.waitForSelector(".day");
+  check(await jpage.locator(".vibe-page.vibe-corner-pub").count() === 1, "booking page uses the Corner Pub vibe");
+  const pubFont = await jpage.evaluate(() => getComputedStyle(document.querySelector("h1")).fontFamily);
+  check(/Abril/i.test(pubFont), `Corner Pub headings use the tavern-sign font (${pubFont})`);
+  check(!/cheers/i.test(await jpage.textContent("body")), "Corner Pub page never names the show");
+  await jpage.waitForSelector(".time", { timeout: 15000 }).catch(() => {});
+  await jpage.waitForTimeout(1500); // let the entrance animation finish
+  await jpage.screenshot({ path: `${OUT}/shot-corner-pub.png` });
+  await jpage.setViewportSize({ width: 390, height: 844 });
+  await jpage.screenshot({ path: `${OUT}/shot-corner-pub-phone.png`, fullPage: true });
+  await jp.goto(`${APP}/dashboard`);
+  await jp.waitForTimeout(1500);
+  await jp.screenshot({ path: `${OUT}/shot-corner-pub-dashboard.png` });
 
   // 10e. When spots run out, sign-up turns into the waitlist (and direct attempts are refused)
   await owner.fill("input[name=signup_limit]", "1");

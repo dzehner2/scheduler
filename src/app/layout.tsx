@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import {
+  Abril_Fatface,
   Audiowide,
   Baloo_2,
   Barlow_Semi_Condensed,
@@ -54,6 +55,7 @@ const cinzel = Cinzel_Decorative({ weight: ["700"], subsets: ["latin"], variable
 const luckiest = Luckiest_Guy({ weight: "400", subsets: ["latin"], variable: "--font-luckiest", preload: false });
 const audiowide = Audiowide({ weight: "400", subsets: ["latin"], variable: "--font-audiowide", preload: false });
 const righteous = Righteous({ weight: "400", subsets: ["latin"], variable: "--font-righteous", preload: false });
+const abril = Abril_Fatface({ weight: "400", subsets: ["latin"], variable: "--font-abril", preload: false });
 const rubikMono = Rubik_Mono_One({ weight: "400", subsets: ["latin"], variable: "--font-rubik-mono", preload: false });
 // Body fonts, one paired with each vibe (see BODY_FONTS in lib/vibeKit.ts).
 const bBricolage = Bricolage_Grotesque({ subsets: ["latin"], variable: "--b-bricolage" });
@@ -81,7 +83,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const vibe = await siteVibe();
   const fonts = [
     display, lcd, body, bangers, orbitron, fredoka, pressStart, monoton, marker, typewriter,
-    creepster, pacifico, cinzel, luckiest, audiowide, righteous, rubikMono,
+    creepster, pacifico, cinzel, luckiest, audiowide, righteous, rubikMono, abril,
     bBricolage, bBarlow, bBaloo, bChakra, bFraunces, bExo, bPlexMono, bCourier, bCrimson, bJosefin,
     bGaramond, bKanit, bQuicksand, bVarela, bSpaceMono,
   ]

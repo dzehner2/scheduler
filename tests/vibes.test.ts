@@ -20,6 +20,8 @@ describe("matchVibe", () => {
     expect(matchVibe("Captain N: The Game Master")).toBe("arcade");
     expect(matchVibe("Star Trek: The Next Generation")).toBe("space");
     expect(matchVibe("DuckTales")).toBe("saturday");
+    expect(matchVibe("Cheers")).toBe("corner-pub");
+    expect(matchVibe("cheers!")).toBe("corner-pub");
   });
   it("returns null when nothing matches", () => {
     expect(matchVibe("Some obscure local show")).toBeNull();
@@ -43,8 +45,17 @@ describe("vibe library", () => {
       expect(contrast(c.led, c.ledBg)).toBeGreaterThanOrEqual(4.5);
     }
   });
+  it("keeps the active menu tab readable on every vibe's top bar", async () => {
+    const { contrast, specStyle } = await import("../src/lib/vibeKit");
+    for (const id of VIBE_IDS) {
+      const s = VIBES[id].spec;
+      if (!s) continue;
+      const st = specStyle(s);
+      expect(contrast(st["--nav-active"], st["--nav-bg"])).toBeGreaterThanOrEqual(3);
+    }
+  });
   it("never names a show, character or catchphrase in guest-facing copy", () => {
-    const banned = /darkwing|duck|batman|turtle|knight rider|kitt|bel-air|saved by|trek|dangerous|cowabunga|truth is|it's alive|be my neighbor|be my visitor/i;
+    const banned = /darkwing|duck|batman|turtle|knight rider|kitt|bel-air|saved by|trek|dangerous|cowabunga|truth is|it's alive|be my neighbor|be my visitor|cheers|everybody knows|norm|sam malone/i;
     for (const id of VIBE_IDS) {
       const v = VIBES[id];
       expect(`${v.tagline} ${v.pick} ${v.done} ${v.name}`).not.toMatch(banned);

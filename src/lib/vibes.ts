@@ -20,7 +20,8 @@ export type SpecVibeId =
   | "beach-day"
   | "neighborhood"
   | "science-lab"
-  | "corner-pub";
+  | "corner-pub"
+  | "lazy-tabby";
 export type VibeId = ClassVibeId | SpecVibeId;
 
 export interface Vibe {
@@ -231,9 +232,23 @@ export const VIBES: Record<VibeId, Vibe> = {
     radius: 4,
     colors: { pageBg: "#2a1a12", softBg: "#f6efe2", ink: "#2b1a10", accent: "#1f5c3a", accent2: "#b8862f", accent3: "#e9c46a", link: "#7a2e1d", led: "#f2c46d", ledBg: "#1b100a", navBg: "#1f3d2b" },
   }),
+  "lazy-tabby": spec({
+    id: "lazy-tabby",
+    name: "Lazy Tabby",
+    blurb: "Orange tabby stripes, paw prints, yarn balls, fish bones and a lasagna-sized appetite for naps. Sunday comics energy.",
+    tagline: "Wake me when it's time to hang out.",
+    pick: "Pick a time between naps",
+    done: "Purr-fect. You're on the line!",
+    font: "luckiest-guy",
+    pattern: "cats",
+    radius: 14,
+    colors: { pageBg: "#f6a03c", softBg: "#fff4e3", ink: "#2a1a0e", accent: "#c2410c", accent2: "#1f6f8b", accent3: "#ffd23f", link: "#9a3412", led: "#ffb347", ledBg: "#2a1a0e", navBg: "#2a1a0e" },
+  }),
 };
 
 export const VIBE_IDS = Object.keys(VIBES) as VibeId[];
+/** CSS classes for a built-in vibe (spec vibes share the vibe-spec rules). */
+export const vibeClassName = (id: VibeId): string => (VIBES[id].spec ? `vibe-spec vibe-${id}` : `vibe-${id}`);
 export const isVibe = (v: unknown): v is VibeId => typeof v === "string" && Object.prototype.hasOwnProperty.call(VIBES, v);
 export const vibeOrDefault = (v: unknown): VibeId => (isVibe(v) ? v : "mall");
 
@@ -262,6 +277,7 @@ const MATCHERS: [VibeId, string[]][] = [
   ["science-lab", ["bill nye", "beakman", "magic school bus", "mr. wizard", "mr wizard", "newton's apple", "square one", "ghostwriter", "where in the world is carmen", "carmen sandiego", "zoom"]],
   ["space", ["star trek", "battlestar", "buck rogers", "babylon 5", "quantum leap", "lost in space", "stargate", "red dwarf", "jetsons", "captain power", "silverhawks", "galaxy rangers", "starcom", "dr. who", "doctor who", "space cases", "alien nation", "farscape", "mystery science", "the v ", "3rd rock"]],
   ["corner-pub", ["cheers", "taxi", "wkrp", "barney miller"]],
+  ["lazy-tabby", ["garfield", "heathcliff", "felix the cat", "top cat", "sylvester", "cats", "kitty", "kitten"]],
   ["sitcom", ["full house", "family ties", "cosby", "growing pains", "who's the boss", "whos the boss", "seinfeld", "friends", "home improvement", "roseanne", "wonder years", "family matters", "married with children", "married... with children", "alf", "perfect strangers", "frasier", "boy meets world", "step by step", "night court", "newhart", "facts of life", "diff'rent strokes", "different strokes", "webster", "mama's family", "designing women", "murphy brown", "wings", "everybody loves raymond", "king of the hill", "the simpsons", "simpsons", "the nanny", "coach", "empty nest", "full house"]],
   ["mall", ["saved by the bell", "fame", "punky brewster", "degrassi", "blossom", "sweet valley", "dawson", "my so-called life", "kids incorporated", "jem", "square pegs", "parker lewis", "head of the class", "mtv", "hey dude", "sabrina", "7th heaven", "daria", "beavis"]],
   ["saturday", ["ninja turtles", "tmnt", "transformers", "g.i. joe", "gi joe", "smurfs", "care bears", "ducktales", "duck tales", "rescue rangers", "chip 'n dale", "chip n dale", "talespin", "tale spin", "animaniacs", "tiny toons", "pinky and the brain", "muppet babies", "inspector gadget", "captain planet", "power rangers", "x-men", "spider-man", "spiderman", "voltron", "ghostbusters", "alvin", "garfield", "looney", "bugs bunny", "my little pony", "strawberry shortcake", "rainbow brite", "dinosaurs", "bobby's world", "dexter", "powerpuff", "johnny bravo", "cartoon", "pokemon", "pokémon", "sailor moon", "dragon ball"]],

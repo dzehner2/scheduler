@@ -1,6 +1,6 @@
 import { db } from "./db";
 import { specStyle, type VibeSpec } from "./vibeKit";
-import { customId, VIBES, vibeOrDefault, type VibeId } from "./vibes";
+import { customId, vibeClassName, VIBES, vibeOrDefault, type VibeId } from "./vibes";
 
 /** Everything a page needs to show a vibe. */
 export interface ResolvedVibe {
@@ -26,7 +26,7 @@ export function fromBuiltIn(id: VibeId): ResolvedVibe {
     pick: v.pick,
     done: v.done,
     swatch: v.swatch,
-    className: v.spec ? `vibe-spec vibe-${id}` : `vibe-${id}`,
+    className: vibeClassName(id),
     style: v.spec ? specStyle(v.spec) : {},
     custom: false,
   };

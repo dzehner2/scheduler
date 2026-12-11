@@ -22,6 +22,7 @@ describe("matchVibe", () => {
     expect(matchVibe("DuckTales")).toBe("saturday");
     expect(matchVibe("Cheers")).toBe("corner-pub");
     expect(matchVibe("cheers!")).toBe("corner-pub");
+    expect(matchVibe("Garfield and Friends")).toBe("lazy-tabby");
   });
   it("returns null when nothing matches", () => {
     expect(matchVibe("Some obscure local show")).toBeNull();

@@ -242,6 +242,21 @@ create table if not exists friendships (
   check (user_id <> friend_id)
 );
 
+-- Overdue nudges: when you last caught up (by hand), how often to nudge (weeks, 0 = never), and a snooze
+alter table friendships add column if not exists last_seen_at timestamptz;
+alter table friendships add column if not exists cadence_weeks int not null default 4;
+alter table friendships add column if not exists snooze_until timestamptz;
+-- The Monday "who's free this week" email (on unless turned off) and Dot the operator (shown unless hung up on)
+alter table user_settings add column if not exists weekly_note boolean not null default true;
+alter table user_settings add column if not exists hide_operator boolean not null default false;
+-- One weekly note per person per week, so a retried send never doubles up
+create table if not exists weekly_notes (
+  user_id int not null references users(id) on delete cascade,
+  week date not null,
+  sent_at timestamptz not null default now(),
+  primary key (user_id, week)
+);
+
 alter table accounts add column if not exists user_id int references users(id) on delete cascade;
 alter table accounts drop constraint if exists accounts_email_key;
 create unique index if not exists accounts_user_email on accounts (user_id, email);

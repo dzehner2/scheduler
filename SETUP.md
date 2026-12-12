@@ -78,6 +78,18 @@ Until the site is live you can leave the app in Testing and add each of your Goo
    - Set your time zone and choose which calendar new bookings go on.
 3. Go to **Booking links** and create one, for example `intro`. Share `https://YOUR-VERCEL-ADDRESS/intro`.
 
+## Weekly who's-free email (optional)
+
+The Phone Book sends a Monday morning email (15:00 UTC, set in `vercel.json`) to people with at least one friend.
+It is off until these are set in Vercel, Settings, Environment Variables:
+
+- `RESEND_API_KEY`: from a free [Resend](https://resend.com) account, after verifying the `ringlandline.com` domain
+  there (Resend gives DNS records to add in Vercel, Domains).
+- `CRON_SECRET`: any long random string. Vercel sends it with each scheduled run so nobody else can trigger it.
+- `EMAIL_FROM` (optional): defaults to `Landline <phonebook@ringlandline.com>`.
+
+Redeploy after adding them. Each person can preview their note at Phone Book, Preview this week's note.
+
 ## How double-booking is prevented
 
 - Before showing times, the app asks Google for busy time on **every checked calendar on every connected account**, plus the booking calendar.

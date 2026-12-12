@@ -1033,3 +1033,19 @@ button[aria-busy="true"] { cursor: progress; opacity: 0.75; }
   .pb-line { flex-wrap: wrap; }
   .pb-dots { display: none; }
 }
+.pb-nudges { border-color: var(--accent); }
+.pb-nudge { display: grid; gap: 8px; padding: 10px 0; border-top: 1px dashed var(--line); }
+.pb-nudge:first-of-type { border-top: 0; padding-top: 0; }
+.pb-nudge-actions { flex-wrap: wrap; gap: 8px; }
+.pb-shared { color: var(--ok); }
+.pb-overdue { margin-left: 8px; }
+.pb-operator .pb-name { color: #6b2fd6; }
+.pb-entry-actions { justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.pb-cadence { gap: 6px; align-items: center; }
+.pb-cadence select { font: inherit; font-size: 13px; padding: 2px 6px; border: 2px solid #1d1238; border-radius: 6px; background: #fff; color: #1d1238; }
+.pb-cadence label { color: #1d1238; }
+.pb-bring-back { text-align: center; }
+.weekly-preview { padding: 0; overflow: hidden; background: #fff; }
+.pb-cadence label { display: inline; margin: 0; font-weight: 600; }
+.pb-cadence select { width: auto; margin: 0; }
+.pb-cadence { flex-wrap: nowrap; }

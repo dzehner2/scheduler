@@ -10,6 +10,7 @@ import BugReport from "@/components/BugReport";
 import CheckInCard from "@/components/CheckInCard";
 import { recordUsage } from "@/lib/usage";
 import { todaysCheckIn } from "@/lib/checkins";
+import { overdueCount } from "@/lib/phonebook";
 
 export const dynamic = "force-dynamic";
 
@@ -19,6 +20,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   await recordUsage(me.id, "page");
   const vibe = await resolveVibe(mySettings.vibe);
   const checkIn = mySettings.favorite_show ? await todaysCheckIn(me.id) : null;
+  const overdue = await overdueCount(me.id);
   const sql = await db();
   const broken = await sql<{ email: string; last_error: string | null }[]>`
     select email, last_error from accounts where status <> 'ok' and user_id = ${me.id} order by email`;
@@ -57,6 +59,12 @@ export default async function DashboardLayout({ children }: { children: React.Re
           </div>
         )}
         {mySettings.favorite_show && !checkIn && <CheckInCard />}
+        {overdue > 0 && (
+          <div className="alert info pb-banner">
+            {overdue === 1 ? "A friend is" : `${overdue} friends are`} overdue for a catch up.{" "}
+            <Link href="/dashboard/phonebook#overdue">See who&apos;s free</Link>
+          </div>
+        )}
         {children}
       </main>
       </div>

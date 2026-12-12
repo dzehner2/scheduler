@@ -8,6 +8,7 @@ let failFreeBusyFor = null; // email whose free/busy should error
 const calendars = {
   // email -> list of calendars
 };
+const emails = [];
 const events = {}; // calendarId -> [{id,start,end,summary,attendees}]
 let seq = 1;
 const anthropicCalls = [];
@@ -53,6 +54,14 @@ http
       return json(res, 200, { ok: true });
     }
     if (p === "/__events") return json(res, 200, events);
+    if (p === "/__emails") return json(res, 200, emails);
+    if (p === "/emails" && req.method === "POST") {
+      // Stand-in for the email provider: keep what was sent so tests can read it.
+      const auth = req.headers.authorization || "";
+      if (!auth.startsWith("Bearer ")) return json(res, 401, { error: "no key" });
+      emails.push(JSON.parse(await read(req)));
+      return json(res, 200, { id: `email_${emails.length}` });
+    }
 
     // Fake Anthropic Messages API (for the vibe designer). Returns a design with
     // deliberate flaws (show name in the copy, an em dash, unreadable ink) so tests

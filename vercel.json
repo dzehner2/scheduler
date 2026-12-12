@@ -1,0 +1,3 @@
+{
+  "crons": [{ "path": "/api/cron/weekly-note", "schedule": "0 15 * * 1" }]
+}

@@ -98,10 +98,18 @@ export default async function Privacy() {
             which calendar a busy time came from. Landline reads this when a friend opens their Phone Book and does not
             store it. Information from Google is never used for advertising and never sold.
           </p>
+          <p>
+            Overdue nudges use the bookings two friends have made on each other&apos;s Landline links, plus any &quot;we
+            caught up&quot; taps, to tell an account holder when it has been a while. Only the account holder sees their
+            own nudges. The weekly note is a Monday email to the account holder listing their friends&apos; open times
+            (only for friends who share) and any overdue nudges. It is sent through an email delivery provider, contains
+            no event names, and can be turned off from the email or the Phone Book. Tom, the operator listed in every
+            Phone Book, is a built-in example, not a real person or account.
+          </p>
 
           <h2>Service providers</h2>
           <p>
-            Landline runs on Vercel (hosting) and a Postgres database provider, and uses Google Calendar to check
+            Landline runs on Vercel (hosting), a Postgres database provider and an email delivery provider (Resend) for the optional weekly note, and uses Google Calendar to check
             availability and send invitations. Landline uses Anthropic&apos;s Claude for two optional writing helpers.
             To design a new page style, it sends only the show name or idea the account holder types. To write extra
             invitation drafts when the account holder asks, it sends the plan, tone, the first names and open days

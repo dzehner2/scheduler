@@ -2,7 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
-import { addFriend, FriendLimitError, INVITE_COOKIE, inviterFor, MAX_FRIENDS, newInviteToken, removeFriend, setSharing } from "@/lib/phonebook";
+import { addFriend, FriendLimitError, INVITE_COOKIE, inviterFor, markCaughtUp, MAX_FRIENDS, newInviteToken, removeFriend, setCadence, setHideOperator, setSharing, setWeeklyNote, snoozeNudge } from "@/lib/phonebook";
+import { validCadence } from "@/lib/overdue";
+import { buildWeeklyNote, emailEnabled, sendEmail } from "@/lib/weeklyNote";
 import { DateTime } from "luxon";
 import { redirect } from "next/navigation";
 import { ownsAccount, syncCalendars } from "@/lib/accounts";
@@ -517,4 +519,66 @@ export async function removePhonebookFriend(form: FormData) {
   if (Number.isInteger(id)) await removeFriend(me.id, id);
   revalidatePath("/dashboard/phonebook");
   redirect("/dashboard/phonebook?removed=1");
+}
+
+// ---------- Overdue nudges, the weekly note and the operator ----------
+
+const friendIdFrom = (form: FormData) => {
+  const id = Number(form.get("friendId"));
+  return Number.isInteger(id) && id > 0 ? id : null;
+};
+
+export async function setNudgeCadence(form: FormData) {
+  const me = await requireUser();
+  const id = friendIdFrom(form);
+  const weeks = Number(form.get("weeks"));
+  if (id && validCadence(weeks)) await setCadence(me.id, id, weeks);
+  revalidatePath("/dashboard/phonebook");
+  redirect("/dashboard/phonebook?saved=nudge");
+}
+
+export async function caughtUp(form: FormData) {
+  const me = await requireUser();
+  const id = friendIdFrom(form);
+  if (id) await markCaughtUp(me.id, id);
+  revalidatePath("/dashboard", "layout");
+  redirect("/dashboard/phonebook?caughtup=1");
+}
+
+export async function snoozeFriend(form: FormData) {
+  const me = await requireUser();
+  const id = friendIdFrom(form);
+  if (id) await snoozeNudge(me.id, id);
+  revalidatePath("/dashboard", "layout");
+  redirect("/dashboard/phonebook?snoozed=1");
+}
+
+export async function setWeeklyNoteAction(form: FormData) {
+  const me = await requireUser();
+  const on = form.get("on") === "1";
+  await setWeeklyNote(me.id, on);
+  revalidatePath("/dashboard/phonebook");
+  redirect(`/dashboard/phonebook?weekly=${on ? "on" : "off"}#weekly`);
+}
+
+export async function setOperatorShown(form: FormData) {
+  const me = await requireUser();
+  const show = form.get("show") === "1";
+  await setHideOperator(me.id, !show);
+  revalidatePath("/dashboard/phonebook");
+  redirect(`/dashboard/phonebook?operator=${show ? "back" : "gone"}`);
+}
+
+export async function sendMyWeeklyNote() {
+  const me = await requireUser();
+  if (!emailEnabled()) redirect("/dashboard/phonebook/weekly-note");
+  const note = await buildWeeklyNote(me.id);
+  if (!note) redirect("/dashboard/phonebook/weekly-note");
+  try {
+    await sendEmail({ to: me.email, subject: note.subject, text: note.text, html: note.html });
+  } catch (err) {
+    console.error("Test weekly note failed", err);
+    redirect("/dashboard/phonebook/weekly-note?error=" + encodeURIComponent("The email didn't go out. Check the email settings and try again."));
+  }
+  redirect("/dashboard/phonebook/weekly-note?sent=1");
 }

@@ -6,6 +6,7 @@ import { saveAccount } from "@/lib/accounts";
 import { getSettings } from "@/lib/eventTypes";
 import { currentUser, startSession } from "@/lib/session";
 import { SignupFullError, userForLogin } from "@/lib/users";
+import { INVITE_COOKIE } from "@/lib/phonebook";
 
 function fail(message: string, to = "/login") {
   const url = new URL(to, config.appUrl);
@@ -51,7 +52,9 @@ export async function GET(req: NextRequest) {
       await saveAccount(user.id, email, tokens);
       await startSession(email);
       const answered = !!(await getSettings(user.id)).favorite_show;
-      const res = NextResponse.redirect(new URL(answered ? "/dashboard" : "/dashboard/welcome", config.appUrl));
+      const invited = !!req.cookies.get(INVITE_COOKIE)?.value;
+      const next = invited ? "/dashboard/phonebook" : answered ? "/dashboard" : "/dashboard/welcome";
+      const res = NextResponse.redirect(new URL(next, config.appUrl));
       res.cookies.delete("sched_oauth");
       return res;
     }

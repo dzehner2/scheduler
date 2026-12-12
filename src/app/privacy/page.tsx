@@ -88,6 +88,17 @@ export default async function Privacy() {
             ask to be removed at any time.
           </p>
 
+          <h2>The Phone Book</h2>
+          <p>
+            The Phone Book lets account holders add each other as friends. Two people become friends only when one
+            sends their Phone Book link and the other opens it and says yes, and either one can remove the other at any
+            time. Sharing free times is off until the account holder turns it on. When it is on, friends see only open
+            stretches of time in the coming week (for example, &quot;Thu, 5 to 9 PM&quot;), worked out from the same
+            calendars the account holder checks for conflicts. Friends never see event names, descriptions, guests or
+            which calendar a busy time came from. Landline reads this when a friend opens their Phone Book and does not
+            store it. Information from Google is never used for advertising and never sold.
+          </p>
+
           <h2>Service providers</h2>
           <p>
             Landline runs on Vercel (hosting) and a Postgres database provider, and uses Google Calendar to check

@@ -1,6 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
+import { addFriend, FriendLimitError, INVITE_COOKIE, inviterFor, MAX_FRIENDS, newInviteToken, removeFriend, setSharing } from "@/lib/phonebook";
 import { DateTime } from "luxon";
 import { redirect } from "next/navigation";
 import { ownsAccount, syncCalendars } from "@/lib/accounts";
@@ -461,4 +463,58 @@ export async function setBugStatus(form: FormData) {
   const sql = await db();
   await sql`update bug_reports set status = ${status} where id = ${id}`;
   revalidatePath("/dashboard/bugs");
+}
+
+// ---------- The Phone Book ----------
+
+export async function setPhonebookSharing(form: FormData) {
+  const me = await requireUser();
+  await setSharing(me.id, form.get("on") === "1");
+  revalidatePath("/dashboard/phonebook");
+  redirect(`/dashboard/phonebook?sharing=${form.get("on") === "1" ? "on" : "off"}`);
+}
+
+export async function makePhonebookLink() {
+  const me = await requireUser();
+  await newInviteToken(me.id);
+  revalidatePath("/dashboard/phonebook");
+  redirect("/dashboard/phonebook?newlink=1#invite");
+}
+
+async function clearInvite() {
+  (await cookies()).delete(INVITE_COOKIE);
+}
+
+export async function acceptPhonebookInvite(form: FormData) {
+  const me = await requireUser();
+  const token = String(form.get("token") ?? "");
+  await clearInvite();
+  const inviter = await inviterFor(token);
+  if (!inviter) redirect("/dashboard/phonebook?pberror=" + encodeURIComponent("That Phone Book link has expired. Ask your friend for a new one."));
+  if (inviter.id === me.id) redirect("/dashboard/phonebook?pberror=" + encodeURIComponent("That's your own Phone Book link. Send it to a friend."));
+  try {
+    await addFriend(me.id, inviter.id);
+  } catch (err) {
+    if (err instanceof FriendLimitError) {
+      redirect("/dashboard/phonebook?pberror=" + encodeURIComponent(`A Phone Book holds up to ${MAX_FRIENDS} friends for now.`));
+    }
+    throw err;
+  }
+  if (form.get("share") === "1") await setSharing(me.id, true);
+  revalidatePath("/dashboard/phonebook");
+  redirect(`/dashboard/phonebook?added=${encodeURIComponent(inviter.name)}`);
+}
+
+export async function declinePhonebookInvite() {
+  await requireUser();
+  await clearInvite();
+  redirect("/dashboard/phonebook");
+}
+
+export async function removePhonebookFriend(form: FormData) {
+  const me = await requireUser();
+  const id = Number(form.get("friendId"));
+  if (Number.isInteger(id)) await removeFriend(me.id, id);
+  revalidatePath("/dashboard/phonebook");
+  redirect("/dashboard/phonebook?removed=1");
 }

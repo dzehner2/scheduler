@@ -160,7 +160,7 @@ export interface Settings {
   booking_calendar_id: string | null;
 }
 
-export const RESERVED_SLUGS = new Set(["api", "dashboard", "login", "booking", "privacy", "terms", "signup", "footprint", "_next", "favicon.ico"]);
+export const RESERVED_SLUGS = new Set(["api", "dashboard", "login", "booking", "privacy", "terms", "signup", "footprint", "phonebook", "_next", "favicon.ico"]);
 
 export function rulesFor(t: EventType): SlotRules {
   return {

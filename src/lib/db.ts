@@ -227,6 +227,21 @@ create table if not exists user_checkins (
   primary key (user_id, day)
 );
 
+-- ---------- The Phone Book ----------
+-- Sharing is off until the user turns it on; then friends see free windows only, never event details.
+alter table user_settings add column if not exists phonebook_on boolean not null default false;
+-- Secret part of the user's "add me to your Phone Book" link (null until they make one)
+alter table user_settings add column if not exists phonebook_token text;
+create unique index if not exists user_settings_phonebook_token on user_settings (phonebook_token) where phonebook_token is not null;
+-- Friends, stored both ways (a row for each direction)
+create table if not exists friendships (
+  user_id int not null references users(id) on delete cascade,
+  friend_id int not null references users(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (user_id, friend_id),
+  check (user_id <> friend_id)
+);
+
 alter table accounts add column if not exists user_id int references users(id) on delete cascade;
 alter table accounts drop constraint if exists accounts_email_key;
 create unique index if not exists accounts_user_email on accounts (user_id, email);

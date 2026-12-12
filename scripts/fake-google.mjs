@@ -11,6 +11,7 @@ const calendars = {
 const events = {}; // calendarId -> [{id,start,end,summary,attendees}]
 let seq = 1;
 const anthropicCalls = [];
+const inviteCalls = [];
 
 function calsFor(email) {
   if (!calendars[email]) {
@@ -56,12 +57,30 @@ http
     // Fake Anthropic Messages API (for the vibe designer). Returns a design with
     // deliberate flaws (show name in the copy, an em dash, unreadable ink) so tests
     // prove the app cleans them up.
-    if (p === "/__anthropic") return json(res, 200, { calls: anthropicCalls });
+    if (p === "/__anthropic") return json(res, 200, { calls: anthropicCalls, invites: inviteCalls });
     if (p === "/v1/messages" && req.method === "POST") {
       const body = JSON.parse(await read(req));
+      const reply = (obj) =>
+        json(res, 200, {
+          id: "msg_fake", type: "message", role: "assistant", model: body.model,
+          content: [{ type: "text", text: JSON.stringify(obj) }],
+          stop_reason: "end_turn", stop_sequence: null,
+          usage: { input_tokens: 700, output_tokens: 250 },
+        });
+      if (String(body.system).includes("invitations")) {
+        // Drafts with flaws the app must fix: an em dash, emoji, a made-up URL, a missing link token.
+        inviteCalls.push({ model: body.model, fallbacks: body.fallbacks, user: body.messages?.[0]?.content, hasFormat: !!body.output_config?.format });
+        return reply({
+          drafts: [
+            { label: "Quick text", text: "Sam! Coffee soon \u2014 I'm free Thursday. Grab a time: [LINK] \u2615" },
+            { label: "A little sappy", text: "Hey Sam, it's been way too long and I miss our chats.\n\nPick a time here: https://evil.example/phish [LINK] [LINK]" },
+            { label: "Old school", text: "Ring ring, it's Dan. Coffee is calling. Pick any time that works." },
+          ],
+        });
+      }
       anthropicCalls.push({ model: body.model, fallbacks: body.fallbacks, user: body.messages?.[0]?.content, hasFormat: !!body.output_config?.format });
       const design = {
-        name: "Pinwheel Parade",
+        name: ["Pinwheel Parade", "Moonlit Booth", "Arcade Sunrise"][(anthropicCalls.length - 1) % 3],
         blurb: "Candy stripes, a carnival of color and a bouncy marquee.",
         tagline: "Step right up \u2014 pick a time!",
         pick: "Pick a time",

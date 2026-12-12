@@ -4,10 +4,11 @@ import { config } from "@/lib/config";
 import { getSettings } from "@/lib/eventTypes";
 import { requireUser } from "@/lib/session";
 import { isPrimaryOwner } from "@/lib/users";
-import { resolveVibe } from "@/lib/vibeResolve";
+import { resolveVibe, userVibes } from "@/lib/vibeResolve";
+import { designerEnabled, MAX_IDEA, MAX_NEW_PER_DAY } from "@/lib/vibeDesigner";
 import VibePicker from "@/components/VibePicker";
 import ConfirmButton from "@/components/ConfirmButton";
-import { deleteMyAccount, disconnectAccount, refreshCalendars, saveHandle, saveSettings, toggleCalendar } from "../actions";
+import { deleteMyAccount, disconnectAccount, dreamUpVibe, refreshCalendars, saveHandle, saveSettings, toggleCalendar } from "../actions";
 
 interface Row {
   account_id: number;
@@ -24,9 +25,9 @@ interface Row {
 export default async function Calendars({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string; saved?: string; connected?: string; welcome?: string }>;
+  searchParams: Promise<{ error?: string; saved?: string; connected?: string; welcome?: string; newvibe?: string; vibeerror?: string }>;
 }) {
-  const { error, saved, connected, welcome } = await searchParams;
+  const { error, saved, connected, welcome, newvibe, vibeerror } = await searchParams;
   const me = await requireUser();
   const atRoot = isPrimaryOwner(me);
   const sql = await db();
@@ -45,6 +46,10 @@ export default async function Calendars({
   }
   const writable = rows.filter((r) => r.google_id && (r.access_role === "owner" || r.access_role === "writer"));
   const zones = Intl.supportedValuesOf("timeZone");
+
+  const mine = await userVibes(me.id);
+  const currentVibe = (await resolveVibe(settings.vibe)).key;
+  const fresh = newvibe ? mine.find((v) => v.key === newvibe) ?? null : null;
 
   return (
     <>
@@ -143,7 +148,7 @@ export default async function Calendars({
         </form>
       )}
 
-      <div className="card stack">
+      <div className="card stack" id="vibe">
         <h2>Your vibe</h2>
         <p className="muted small">
           {settings.favorite_show ? (
@@ -155,7 +160,19 @@ export default async function Calendars({
           )}
           {" "}Applies to your Landline-style links and this dashboard. Company-branded links keep their branding.
         </p>
-        <VibePicker current={(await resolveVibe(settings.vibe)).key} custom={settings.custom_vibe ? await resolveVibe(settings.custom_vibe) : null} />
+        {vibeerror && <div className="alert error">{vibeerror}</div>}
+        {fresh && <div className="alert ok">New vibe: <strong>{fresh.name}</strong>. It&apos;s previewing now. Save to keep it, or pick another.</div>}
+        <VibePicker key={newvibe ?? "vibes"} current={currentVibe} customs={mine} initial={fresh?.key} />
+        {designerEnabled() && (
+          <form action={dreamUpVibe} className="dream-vibe stack">
+            <label htmlFor="idea">Dream up a new vibe</label>
+            <div className="row">
+              <input id="idea" name="idea" type="text" maxLength={MAX_IDEA} required placeholder="A show, a decade, a mood, anything. For example: rainy night diner" autoComplete="off" />
+              <SubmitButton className="btn secondary" pending="Designing...">Design it</SubmitButton>
+            </div>
+            <div className="hint">Claude designs an original look from your idea. Ask for the same idea again for a fresh take. Up to {MAX_NEW_PER_DAY} a day.</div>
+          </form>
+        )}
       </div>
 
       <form className="card stack" action={saveSettings}>

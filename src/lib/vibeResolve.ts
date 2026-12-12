@@ -66,3 +66,12 @@ export async function resolveVibe(value: unknown): Promise<ResolvedVibe> {
   }
   return fromBuiltIn(vibeOrDefault(value));
 }
+
+/** The user's own AI-designed vibes, newest first (at most 8). */
+export async function userVibes(userId: number): Promise<ResolvedVibe[]> {
+  const sql = await db();
+  const rows = await sql<{ id: number; spec: VibeSpec }[]>`
+    select d.id, d.spec from user_vibes uv join vibe_designs d on d.id = uv.design_id
+    where uv.user_id = ${userId} order by uv.created_at desc, d.id desc limit 8`;
+  return rows.map((r) => fromSpec(`custom:${r.id}`, r.spec));
+}

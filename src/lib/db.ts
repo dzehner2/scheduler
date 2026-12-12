@@ -187,6 +187,25 @@ create table if not exists vibe_designs (
   created_at timestamptz not null default now()
 );
 
+-- Every AI-designed vibe a user has (from their favorite show or "dream up a vibe"), newest shown first
+create table if not exists user_vibes (
+  user_id int not null references users(id) on delete cascade,
+  design_id int not null references vibe_designs(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (user_id, design_id)
+);
+insert into user_vibes (user_id, design_id)
+  select us.user_id, d.id from user_settings us join vibe_designs d on 'custom:' || d.id::text = us.custom_vibe
+  on conflict do nothing;
+
+-- Daily count of AI-written invitation batches per user, for the daily limit (counts only)
+create table if not exists ai_usage_daily (
+  user_id int not null references users(id) on delete cascade,
+  day date not null,
+  invites int not null default 0,
+  primary key (user_id, day)
+);
+
 -- Daily usage counts per user, for the footprint estimate (counts only, no visitor details)
 create table if not exists usage_daily (
   user_id int not null references users(id) on delete cascade,

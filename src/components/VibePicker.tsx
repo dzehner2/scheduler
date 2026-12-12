@@ -25,20 +25,21 @@ interface Option {
  */
 export default function VibePicker({
   current,
-  custom,
+  customs = [],
+  initial,
   next,
   button = "Save vibe",
 }: {
   current: string;
-  /** The user's own AI-designed vibe, if they have one. */
-  custom?: ResolvedVibe | null;
+  /** The user's own AI-designed vibes, newest first. */
+  customs?: ResolvedVibe[];
+  /** Start out previewing this vibe (for example one just designed) instead of the saved one. */
+  initial?: string;
   next?: string;
   button?: string;
 }) {
   const options: Option[] = [
-    ...(custom
-      ? [{ key: custom.key, name: custom.name, blurb: custom.blurb, tagline: custom.tagline, swatch: custom.swatch, font: custom.style["--display"], madeForYou: true, className: custom.className, style: custom.style }]
-      : []),
+    ...customs.map((c) => ({ key: c.key, name: c.name, blurb: c.blurb, tagline: c.tagline, swatch: c.swatch, font: c.style["--display"], madeForYou: true, className: c.className, style: c.style })),
     ...VIBE_IDS.map((id) => {
       const v = VIBES[id];
       return {
@@ -55,13 +56,15 @@ export default function VibePicker({
     }),
   ];
 
-  const [picked, setPicked] = useState(current);
+  const start = initial && options.some((o) => o.key === initial) ? initial : current;
+  const [picked, setPicked] = useState(start);
   const saved = useRef<{ el: HTMLElement; className: string; style: string } | null>(null);
 
   // Remember the page's saved look so leaving without saving puts it back.
   useEffect(() => {
     const el = document.querySelector<HTMLElement>("[data-vibe-root]");
     if (el) saved.current = { el, className: el.className, style: el.getAttribute("style") ?? "" };
+    if (start !== current) preview(start);
     return () => {
       const s = saved.current;
       if (s) {
@@ -104,7 +107,7 @@ export default function VibePicker({
       <div className="vibe-grid" role="radiogroup" aria-label="Page vibe">
         {options.map((o) => (
           <label key={o.key} className={`vibe-option${o.madeForYou ? " made-for-you" : ""}`}>
-            <input type="radio" name="vibe" value={o.key} defaultChecked={o.key === current} onChange={() => preview(o.key)} />
+            <input type="radio" name="vibe" value={o.key} defaultChecked={o.key === start} onChange={() => preview(o.key)} />
             {o.madeForYou && <span className="badge ok">Made for you</span>}
             <span className="vibe-swatch" aria-hidden="true">
               {o.swatch.map((c, i) => (

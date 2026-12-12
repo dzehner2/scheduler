@@ -10,7 +10,7 @@ import { getSettings, isHex, RESERVED_SLUGS } from "@/lib/eventTypes";
 import { endSession, requireAdmin, requireUser } from "@/lib/session";
 import { validHandle } from "@/lib/users";
 import { customId, isVibe, matchVibe } from "@/lib/vibes";
-import { designVibe } from "@/lib/vibeDesigner";
+import { addUserVibe, designVibe, dreamUpVibe as dreamUp } from "@/lib/vibeDesigner";
 import { loadDesign } from "@/lib/vibeResolve";
 import { todayFor } from "@/lib/checkins";
 import { isScale } from "@/lib/wellbeing";
@@ -358,6 +358,7 @@ export async function saveFavoriteShow(form: FormData) {
     values (${me.id}, ${show}, ${vibe}, ${outcome === "designed" ? vibe : ""})
     on conflict (user_id) do update set favorite_show = excluded.favorite_show, vibe = excluded.vibe,
       custom_vibe = case when excluded.custom_vibe <> '' then excluded.custom_vibe else user_settings.custom_vibe end`;
+  if (outcome === "designed") await addUserVibe(me.id, customId(vibe)!);
   revalidatePath("/", "layout");
   redirect(`/dashboard/welcome?step=vibe&outcome=${outcome}`);
 }
@@ -368,9 +369,9 @@ export async function saveVibe(form: FormData) {
   const cid = customId(vibe);
   const sql = await db();
   if (cid) {
-    // Only the user's own designed vibe can be picked this way.
-    const [s] = await sql<{ custom_vibe: string }[]>`select custom_vibe from user_settings where user_id = ${me.id}`;
-    if (s?.custom_vibe !== vibe || !(await loadDesign(cid))) {
+    // Only the user's own designed vibes can be picked this way.
+    const [own] = await sql`select 1 from user_vibes where user_id = ${me.id} and design_id = ${cid}`;
+    if (!own || !(await loadDesign(cid))) {
       redirect("/dashboard/calendars?error=" + encodeURIComponent("Pick one of the vibes."));
     }
   } else if (!isVibe(vibe)) {
@@ -381,6 +382,15 @@ export async function saveVibe(form: FormData) {
     on conflict (user_id) do update set vibe = excluded.vibe`;
   revalidatePath("/", "layout");
   redirect(String(form.get("next") ?? "") === "welcome" ? "/dashboard/calendars?welcome=1" : "/dashboard/calendars?saved=1");
+}
+
+/** "Dream up a vibe": Claude designs a new look from any idea and adds it to the picker, ready to preview. */
+export async function dreamUpVibe(form: FormData) {
+  const me = await requireUser();
+  const result = await dreamUp(String(form.get("idea") ?? ""), me.id);
+  if ("error" in result) redirect("/dashboard/calendars?vibeerror=" + encodeURIComponent(result.error) + "#vibe");
+  revalidatePath("/dashboard", "layout");
+  redirect(`/dashboard/calendars?newvibe=custom:${result.id}#vibe`);
 }
 
 // ---------- Daily check-in (private to each user) ----------

@@ -3,7 +3,7 @@ import VibePicker from "@/components/VibePicker";
 import { getSettings } from "@/lib/eventTypes";
 import { requireUser } from "@/lib/session";
 import { designerEnabled } from "@/lib/vibeDesigner";
-import { resolveVibe } from "@/lib/vibeResolve";
+import { resolveVibe, userVibes } from "@/lib/vibeResolve";
 import { saveFavoriteShow } from "../actions";
 
 // Designing a new vibe calls Claude, which can take several seconds.
@@ -18,7 +18,7 @@ export default async function Welcome({
   const me = await requireUser();
   const s = await getSettings(me.id);
   const vibe = await resolveVibe(s.vibe);
-  const custom = s.custom_vibe ? await resolveVibe(s.custom_vibe) : null;
+  const customs = await userVibes(me.id);
 
   if (step === "vibe" && s.favorite_show) {
     const heading =
@@ -52,7 +52,7 @@ export default async function Welcome({
         <p className="small muted">
           Vibes capture a feel, not a show: guests never see show names, logos or characters.
         </p>
-        <VibePicker current={vibe.key} custom={custom} next="welcome" button="Looks good, keep going" />
+        <VibePicker current={vibe.key} customs={customs} next="welcome" button="Looks good, keep going" />
       </div>
     );
   }

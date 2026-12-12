@@ -1,22 +1,17 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import InviteDraft from "@/components/InviteDraft";
-import { CalendarUnavailableError } from "@/lib/accounts";
-import { availableSlots } from "@/lib/availability";
-import { config } from "@/lib/config";
 import { getEventType, getSettings } from "@/lib/eventTypes";
 import {
   OCCASIONS,
   TONES,
   buildInvitation,
-  inviteLink,
   isOccasion,
   isTone,
-  pickDays,
-  type InviteDay,
 } from "@/lib/invite";
+import { inviteContext } from "@/lib/inviteContext";
+import { aiEnabled } from "@/lib/ai";
 import { requireUser } from "@/lib/session";
-import { isPrimaryOwner, linkPath } from "@/lib/users";
 
 type SP = { occasion?: string; tone?: string; to?: string; count?: string; skip?: string };
 
@@ -33,26 +28,9 @@ export default async function Invite({ params, searchParams }: { params: Promise
   const to = (sp.to ?? "").slice(0, 60);
   const count = sp.count === "3" ? 3 : 2;
   const skip = Math.min(10, Math.max(0, Number(sp.skip) || 0));
-  const base = `${config.appUrl}${linkPath(isPrimaryOwner(me) ? null : me.handle, t.slug)}`;
 
-  let days: InviteDay[] = [];
-  let problem: string | null = null;
-  if (t.kind === "group") {
-    problem = "Group sessions have one fixed time, so the invitation just shares the link.";
-  } else {
-    try {
-      const now = Date.now();
-      const slots = await availableSlots(t, now, now + 21 * 24 * 3600_000);
-      days = pickDays(slots, settings.time_zone, now, count, skip);
-      if (!days.length) problem = skip ? "No more open days in the next three weeks. Try the first days again." : "No open times in the next three weeks, so the invitation just shares the link.";
-    } catch (err) {
-      problem =
-        err instanceof CalendarUnavailableError
-          ? "Can't read one of your calendars right now, so no days were picked. Reconnect it on the Calendars page."
-          : "Couldn't check your calendars just now, so no days were picked.";
-    }
-  }
-  const message = buildInvitation({ occasion, tone, hostName: settings.display_name, guestName: to, days, link: inviteLink(base, days) });
+  const { days, link, problem } = await inviteContext(me, t, settings.time_zone, count, skip);
+  const message = buildInvitation({ occasion, tone, hostName: settings.display_name, guestName: to, days, link });
   const keep = (extra: Partial<SP>) =>
     `?${new URLSearchParams({ occasion, tone, to, count: String(count), skip: String(skip), ...extra }).toString()}`;
 
@@ -104,7 +82,12 @@ export default async function Invite({ params, searchParams }: { params: Promise
               <Link className="tap-link small" href={keep({ skip: String(skip + 1) })}>Different days</Link>
             </div>
           )}
-          <InviteDraft key={message} initial={message} subject={OCCASIONS.find((o) => o.id === occasion)!.label} />
+          <InviteDraft
+            key={message}
+            initial={message}
+            subject={OCCASIONS.find((o) => o.id === occasion)!.label}
+            ai={aiEnabled() ? { eventTypeId: t.id, occasion, tone, to, count, skip } : null}
+          />
         </div>
       </div>
     </>

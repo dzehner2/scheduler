@@ -25,4 +25,4 @@ export async function siteVibe(): Promise<ResolvedVibe> {
   return fromBuiltIn("mall");
 }
 
-export const LEGAL_UPDATED = "December 11, 2026";
+export const LEGAL_UPDATED = "December 12, 2026";

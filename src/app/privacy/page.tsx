@@ -91,9 +91,11 @@ export default async function Privacy() {
           <h2>Service providers</h2>
           <p>
             Landline runs on Vercel (hosting) and a Postgres database provider, and uses Google Calendar to check
-            availability and send invitations. If an account holder&apos;s favorite show isn&apos;t in Landline&apos;s
-            collection of page styles, just the show&apos;s name is sent to Anthropic&apos;s Claude to design a new
-            style; nothing else about the person is sent. These providers process data only to run the service.
+            availability and send invitations. Landline uses Anthropic&apos;s Claude for two optional writing helpers.
+            To design a new page style, it sends only the show name or idea the account holder types. To write extra
+            invitation drafts when the account holder asks, it sends the plan, tone, the first names and open days
+            in the draft, and any note they add; it never sends calendar events or guests&apos; email addresses.
+            These providers process data only to run the service.
           </p>
 
           <h2>Keeping and deleting information</h2>

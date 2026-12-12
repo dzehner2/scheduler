@@ -58,6 +58,7 @@ export const DEV_LOG: DevEntry[] = [
   { pr: 21, date: "2026-12-11", title: "Live vibe preview and the Lazy Tabby cat vibe", linesChanged: 201, filesChanged: 9, builds: 2 },
   { pr: 22, date: "2026-12-11", title: "Report a bug hotline, and drop the temporary sign-in address", linesChanged: 508, filesChanged: 17, builds: 2 },
   { pr: 23, date: "2026-12-11", title: "Footprint in 1980s terms, and a running log of the energy used to build Landline", linesChanged: 294, filesChanged: 12, builds: 2 },
+  { pr: 24, date: "2026-12-12", title: "Claude-written invitation drafts and dream-up vibes", linesChanged: 671, filesChanged: 20, builds: 2 },
 ];
 
 export function devRequests(e: DevEntry, r = DEV_RATES): number {

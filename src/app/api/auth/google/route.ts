@@ -3,6 +3,7 @@ import { config } from "@/lib/config";
 import { randomToken, sign } from "@/lib/crypto";
 import { authUrl } from "@/lib/google";
 import { currentUser } from "@/lib/session";
+import { INVITE_COOKIE, TOKEN_RE } from "@/lib/phonebook";
 
 export async function GET(req: NextRequest) {
   const m = req.nextUrl.searchParams.get("mode");
@@ -19,5 +20,16 @@ export async function GET(req: NextRequest) {
     path: "/",
     maxAge: 600,
   });
+  // Came from a friend's Phone Book link: remember it so they can add that friend after signing in.
+  const invite = req.nextUrl.searchParams.get("invite");
+  if (invite && TOKEN_RE.test(invite) && mode !== "connect") {
+    res.cookies.set(INVITE_COOKIE, invite, {
+      httpOnly: true,
+      secure: config.appUrl.startsWith("https://"),
+      sameSite: "lax",
+      path: "/",
+      maxAge: 86_400,
+    });
+  }
   return res;
 }

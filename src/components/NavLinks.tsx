@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 
 const links = [
   { href: "/dashboard", label: "Bookings" },
+  { href: "/dashboard/phonebook", label: "Phone Book" },
   { href: "/dashboard/event-types", label: "Booking links" },
   { href: "/dashboard/calendars", label: "Calendars and settings" },
   { href: "/dashboard/footprint", label: "Footprint" },

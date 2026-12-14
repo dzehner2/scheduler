@@ -5,6 +5,8 @@ import { resolveVibe } from "@/lib/vibeResolve";
 import { groupSeatsLeft } from "@/lib/booking";
 import { recordUsage } from "@/lib/usage";
 import { parseSuggestedDays } from "@/lib/invite";
+import { readPass } from "@/lib/landing";
+import { hoursLabel } from "@/lib/landingFlow";
 import { brandingFor, brandStyle, getEventTypeBySlug, getSettings, locationLabel } from "@/lib/eventTypes";
 
 /** Public booking page, shared by /slug (primary owner) and /handle/slug (everyone else). */
@@ -15,11 +17,12 @@ export async function bookPageTitle(handle: string | null, slug: string): Promis
   return b.theme === "brand" && b.name ? `${t.title} | ${b.name}` : t.title;
 }
 
-export default async function BookPage({ handle, slug, days }: { handle: string | null; slug: string; days?: string | string[] }) {
+export default async function BookPage({ handle, slug, days, lp }: { handle: string | null; slug: string; days?: string | string[]; lp?: string }) {
   const t = await getEventTypeBySlug(handle, slug);
   if (!t || !t.active) notFound();
   const s = await getSettings(t.user_id);
   await recordUsage(t.user_id, "page");
+  const pass = await readPass(lp, t);
   const b = brandingFor(t);
   const branded = b.theme === "brand";
   const vibe = await resolveVibe(s.vibe);
@@ -50,6 +53,10 @@ export default async function BookPage({ handle, slug, days }: { handle: string 
           askFeeling={t.personal_mood === true}
           group={group}
           suggestedDays={group ? [] : parseSuggestedDays(days)}
+          lp={pass ? lp : undefined}
+          lateHours={pass?.afterHours ? `${hoursLabel(pass.afterHours)} ${s.display_name ? `${s.display_name}'s` : "your host's"} time` : undefined}
+          initialZone={pass?.zone || undefined}
+          prep={/^https:\/\//.test(t.prep_url) ? { label: t.prep_label, url: t.prep_url, note: t.prep_note } : null}
           personal={{
             note: t.personal_note,
             common: t.personal_common && t.common_prompt && t.common_host_answer ? { prompt: t.common_prompt, hostAnswer: t.common_host_answer } : null,

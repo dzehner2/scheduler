@@ -75,6 +75,13 @@ export default async function Privacy() {
             guest fills these in, they are saved with the booking and shown only to the person whose link they used.
           </p>
 
+          <p>
+            A Landline user can also share a landing page that asks a few multiple choice questions (for example, whether
+            a call is personal or about work) and which time zone the guest is in, then opens the right booking link. If
+            the guest books, those answers are saved with the booking, added to the calendar invite, and shown only to
+            that user. If the guest does not book, the answers are not saved.
+          </p>
+
           <h2>Footprint estimate</h2>
           <p>
             To estimate Landline&apos;s energy use, it counts page views and requests per account per day. These are

@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { CalendarUnavailableError } from "@/lib/accounts";
 import { BookingError, createBooking, paymentForBooking } from "@/lib/booking";
 import { getEventTypeBySlug } from "@/lib/eventTypes";
+import { readPass } from "@/lib/landing";
 import { recordUsage } from "@/lib/usage";
 
 export async function POST(req: NextRequest) {
@@ -29,7 +30,7 @@ export async function POST(req: NextRequest) {
       commonAnswer: String(body.commonAnswer ?? ""),
       meetingGoal: String(body.meetingGoal ?? ""),
       walkOk: body.walkOk === true,
-    });
+    }, body.lp ? await readPass(String(body.lp), t) : null);
     return NextResponse.json({ id: b.id, token: b.cancel_token, payment: paymentForBooking(t, b) });
   } catch (err) {
     if (err instanceof BookingError) return NextResponse.json({ error: err.message }, { status: err.status });

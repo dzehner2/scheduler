@@ -1,6 +1,7 @@
 import { busyTime } from "./accounts";
 import { db } from "./db";
-import { getSettings, rulesFor, type EventType } from "./eventTypes";
+import { getSettings, type EventType } from "./eventTypes";
+import { rulesWithPass, type LandingContext } from "./landing";
 import { generateSlots } from "./slots";
 
 /**
@@ -8,7 +9,7 @@ import { generateSlots } from "./slots";
  * checked against every calendar that counts. Throws CalendarUnavailableError
  * when any calendar can't be read (fail closed).
  */
-export async function availableSlots(t: EventType, start: number, end: number): Promise<number[]> {
+export async function availableSlots(t: EventType, start: number, end: number, ctx: LandingContext | null = null): Promise<number[]> {
   const settings = await getSettings(t.user_id);
   const now = Date.now();
   const from = Math.max(start, now);
@@ -19,7 +20,7 @@ export async function availableSlots(t: EventType, start: number, end: number): 
     select start_at from bookings where status = 'confirmed' and event_type_id = ${t.id}
       and start_at >= ${new Date(from - 24 * 3600_000)} and start_at < ${new Date(end + 24 * 3600_000)}`;
   return generateSlots({
-    rules: rulesFor(t),
+    rules: rulesWithPass(t, ctx),
     timeZone: settings.time_zone,
     rangeStart: from,
     rangeEnd: end,

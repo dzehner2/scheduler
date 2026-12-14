@@ -54,6 +54,10 @@ export interface EventType {
   payment_switch_at: Date | null;
   /** The payment link is a subscription on auto pay. */
   payment_recurring: boolean;
+  /** "Before we meet": an optional link for guests, like beans to brew before a virtual coffee. */
+  prep_label: string;
+  prep_url: string;
+  prep_note: string;
   // Group sessions
   kind: "one_on_one" | "group";
   group_start: Date | null;

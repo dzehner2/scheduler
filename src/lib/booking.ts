@@ -9,6 +9,8 @@ import { getSettings, locationLabel, rulesFor, type EventType } from "./eventTyp
 import { blockedRange, isSlotAvailable } from "./slots";
 import { MAX_ANSWER, MAX_GOAL, sameAnswer } from "./personalize";
 import { paymentFor, personalizePaymentUrl } from "./eventTypes";
+import { rulesWithPass, type LandingContext } from "./landing";
+import { hoursLabel } from "./landingFlow";
 
 export class BookingError extends Error {
   constructor(
@@ -42,6 +44,11 @@ export interface BookingRow {
   meeting_goal: string;
   walk_ok: boolean;
   extra_events: ExtraEvent[];
+  /** Answers from a landing page, in order. */
+  intake: { q: string; a: string }[];
+  /** Booked in early or late hours the guest unlocked on a landing page. */
+  after_hours: boolean;
+  landing_page_id: number | null;
   user_id: number;
   event_type_id: number | null;
   event_title: string;
@@ -149,13 +156,22 @@ async function removeExtras(extras: ExtraEvent[]) {
 
 const LOCK_KEY = 7_220_011; // any constant; serializes bookings so two guests cannot take the same time
 
-export async function createBooking(t: EventType, startMs: number, input: GuestInput): Promise<BookingRow> {
+/** Lines for the calendar invite about how the guest got here (landing page answers, early or late time). */
+export function intakeLines(ctx: LandingContext | null, unlockedUsed: boolean): string[] {
+  if (!ctx) return [];
+  const lines = [`\nFrom your landing page "${ctx.pageTitle}":`, ...ctx.answers.map((x) => `${x.q} ${x.a}`)];
+  if (ctx.zone) lines.push(`Their time zone: ${ctx.zone}`);
+  if (unlockedUsed && ctx.afterHours) lines.push(`Outside your usual hours: they said they cleared an early or late time with you (${hoursLabel(ctx.afterHours)}).`);
+  return lines;
+}
+
+export async function createBooking(t: EventType, startMs: number, input: GuestInput, ctx: LandingContext | null = null): Promise<BookingRow> {
   if (!t.active) throw new BookingError("This booking link is turned off.", 404);
   const guest = validateGuest(t, input);
   const settings = await getSettings(t.user_id);
   const target = await bookingCalendarFor(t);
   if (!target) throw new BookingError("Booking is not set up yet.", 503);
-  const rules = rulesFor(t);
+  const rules = rulesWithPass(t, ctx);
   const endMs = startMs + t.duration_min * 60_000;
   const block = blockedRange(rules, startMs);
   const sql = await db();
@@ -204,6 +220,13 @@ export async function createBooking(t: EventType, startMs: number, input: GuestI
       );
     }
 
+    // Did this time need the early or late hours? (Only then is it flagged.)
+    const usualOk = !ctx?.afterHours || isSlotAvailable(
+      { rules: rulesFor(t), timeZone: settings.time_zone, now: deps.now(), busy: [], sameTypeBookingStarts: [] },
+      startMs,
+    );
+    const afterHours = t.kind !== "group" && !usualOk;
+
     const id = randomUUID();
     const cancelToken = randomToken();
     const manageUrl = `${config.appUrl}/booking/${id}?t=${cancelToken}`;
@@ -216,6 +239,8 @@ export async function createBooking(t: EventType, startMs: number, input: GuestI
       guest.commonAnswer ? `${t.common_prompt}: ${guest.commonAnswer}${sameAnswer(guest.commonAnswer, t.common_host_answer) ? " (same as yours!)" : ""}` : "",
       guest.walkOk ? "Up for a walking call" : "",
       guest.notes ? `\nNotes from ${guest.name}:\n${guest.notes}` : "",
+      ...intakeLines(ctx, afterHours),
+      t.prep_url ? `\nBefore we meet: ${t.prep_label || "a link from your host"}${t.prep_note ? `. ${t.prep_note}` : ""}\n${t.prep_url}` : "",
       t.location_type === "custom" && t.location_detail ? `\n${t.location_detail}` : "",
       payUrl ? `\nPayment${pay?.label ? ` (${pay.label})` : ""}: ${payUrl}` : "",
       `\nNeed to cancel or reschedule? ${manageUrl}`,
@@ -268,11 +293,12 @@ export async function createBooking(t: EventType, startMs: number, input: GuestI
       const [row] = await tx<BookingRow[]>`
         insert into bookings (id, user_id, event_type_id, event_title, start_at, end_at, block_start_at, block_end_at,
           guest_name, guest_email, guest_phone, notes, account_id, calendar_id, google_event_id, meet_link, cancel_token,
-          extra_events, common_answer, meeting_goal, walk_ok)
+          extra_events, common_answer, meeting_goal, walk_ok, intake, after_hours, landing_page_id)
         values (${id}, ${t.user_id}, ${t.id}, ${t.title}, ${new Date(startMs)}, ${new Date(endMs)}, ${new Date(block.start)},
           ${new Date(block.end)}, ${guest.name}, ${guest.email}, ${guest.phone}, ${guest.notes},
           ${target.accountId}, ${target.calendarId}, ${event.id}, ${event.hangoutLink ?? null},
-          ${cancelToken}, ${tx.json(extras as never)}, ${guest.commonAnswer}, ${guest.meetingGoal}, ${guest.walkOk})
+          ${cancelToken}, ${tx.json(extras as never)}, ${guest.commonAnswer}, ${guest.meetingGoal}, ${guest.walkOk},
+          ${tx.json((ctx?.answers ?? []) as never)}, ${afterHours}, ${ctx?.pageId ?? null})
         returning *`;
       return row;
     } catch (err) {

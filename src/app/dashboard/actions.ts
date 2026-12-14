@@ -11,6 +11,8 @@ import { ownsAccount, syncCalendars } from "@/lib/accounts";
 import { cancelBooking, getBooking } from "@/lib/booking";
 import { db } from "@/lib/db";
 import { getSettings, isHex, RESERVED_SLUGS } from "@/lib/eventTypes";
+import { slugInUse } from "@/lib/landing";
+import { FlowError, MAX_INTRO, validateFlow } from "@/lib/landingFlow";
 import { endSession, requireAdmin, requireUser } from "@/lib/session";
 import { validHandle } from "@/lib/users";
 import { customId, isVibe, matchVibe } from "@/lib/vibes";
@@ -152,6 +154,13 @@ export async function saveEventType(form: FormData) {
       if (!payment_url_after) throw new Error("Add the payment link to use after the price change.");
       payment_switch_at = d.toJSDate();
     }
+    const prep_url = httpsUrl("prep_url", "The before-we-meet link");
+    const prep = {
+      prep_url,
+      prep_label: String(form.get("prep_label") ?? "").trim().slice(0, 60),
+      prep_note: String(form.get("prep_note") ?? "").trim().slice(0, 200),
+    };
+    if (await slugInUse(me.id, slug, { eventTypeId: id ?? 0 })) throw new Error("You already have a booking link or landing page at that address.");
     const payment = {
       payment_url,
       payment_label: String(form.get("payment_label") ?? "").trim().slice(0, 20),
@@ -228,6 +237,7 @@ export async function saveEventType(form: FormData) {
       booking_calendar_id,
       extra_calendars: sql.json(extra_calendars as never),
       ...payment,
+      ...prep,
       kind,
       group_start,
       capacity,
@@ -581,4 +591,58 @@ export async function sendMyWeeklyNote() {
     redirect("/dashboard/phonebook/weekly-note?error=" + encodeURIComponent("The email didn't go out. Check the email settings and try again."));
   }
   redirect("/dashboard/phonebook/weekly-note?sent=1");
+}
+
+// ---------- Landing pages ----------
+
+export async function saveLandingPage(form: FormData) {
+  const me = await requireUser();
+  const sql = await db();
+  const id = form.get("id") ? Number(form.get("id")) : null;
+  const back = `/dashboard/event-types/landing/${id ?? "new"}`;
+  let values;
+  try {
+    const title = String(form.get("title") ?? "").trim();
+    if (!title || title.length > 120) throw new Error("Please give the page a name.");
+    const slug = String(form.get("slug") ?? "").trim().toLowerCase();
+    if (!/^[a-z0-9][a-z0-9-]{1,48}$/.test(slug) || RESERVED_SLUGS.has(slug)) {
+      throw new Error("The page address can use lowercase letters, numbers and dashes (2 to 49 characters).");
+    }
+    if (await slugInUse(me.id, slug, { landingId: id ?? 0 })) throw new Error("You already have a booking link or landing page at that address.");
+    const intro = String(form.get("intro") ?? "").trim();
+    if (intro.length > MAX_INTRO) throw new Error(`The intro can be up to ${MAX_INTRO} characters.`);
+    let raw: unknown;
+    try {
+      raw = JSON.parse(String(form.get("flow") ?? ""));
+    } catch {
+      throw new Error("Something went wrong with the questions. Please reload and try again.");
+    }
+    const links = await sql<{ id: number }[]>`select id from event_types where user_id = ${me.id}`;
+    const flow = validateFlow(raw, links.map((l) => l.id));
+    values = { title, slug, intro, flow: sql.json(flow as never), active: form.get("active") === "on" };
+  } catch (err) {
+    const msg = err instanceof FlowError || err instanceof Error ? err.message : "Invalid input";
+    redirect(`${back}?error=${encodeURIComponent(msg)}`);
+  }
+  try {
+    if (id) {
+      const updated = await sql`update landing_pages set ${sql(values)} where id = ${id} and user_id = ${me.id}`;
+      if (updated.count === 0) throw new Error("not found");
+    } else {
+      await sql`insert into landing_pages ${sql({ ...values, user_id: me.id })}`;
+    }
+  } catch (err) {
+    const code = (err as { code?: string }).code;
+    redirect(`${back}?error=${encodeURIComponent(code === "23505" ? "You already have a page at that address." : "Could not save.")}`);
+  }
+  revalidatePath("/dashboard/event-types");
+  redirect("/dashboard/event-types?saved=1");
+}
+
+export async function deleteLandingPage(form: FormData) {
+  const me = await requireUser();
+  const sql = await db();
+  await sql`delete from landing_pages where id = ${Number(form.get("id"))} and user_id = ${me.id}`;
+  revalidatePath("/dashboard/event-types");
+  redirect("/dashboard/event-types");
 }

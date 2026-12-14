@@ -58,6 +58,9 @@ const DEFAULTS: Omit<EventType, "id" | "user_id"> = {
   personal_walk: false,
   personal_quote: "",
   personalized: false,
+  prep_label: "",
+  prep_url: "",
+  prep_note: "",
   payment_url: "",
   payment_label: "",
   payment_url_after: "",
@@ -248,6 +251,28 @@ export default async function EditEventType({
             <div>
               <label htmlFor="payment_label_after">Price shown from then on</label>
               <input id="payment_label_after" name="payment_label_after" type="text" maxLength={20} defaultValue={t.payment_label_after} placeholder="$400" />
+            </div>
+          </div>
+        </div>
+
+        <div className="card stack">
+          <h2>Before we meet (optional)</h2>
+          <p className="small muted" style={{ margin: 0 }}>
+            A link to share with guests ahead of time, like a place to buy coffee beans to brew before a virtual
+            coffee. It shows on the booking page, after they book, and in the calendar invite.
+          </p>
+          <div className="grid2">
+            <div>
+              <label htmlFor="prep_label">Button text</label>
+              <input id="prep_label" name="prep_label" type="text" maxLength={60} defaultValue={t.prep_label} placeholder="Pick up some beans" />
+            </div>
+            <div>
+              <label htmlFor="prep_url">Link</label>
+              <input id="prep_url" name="prep_url" type="text" defaultValue={t.prep_url} placeholder="https://..." />
+            </div>
+            <div style={{ gridColumn: "1 / -1" }}>
+              <label htmlFor="prep_note">A short note (optional)</label>
+              <input id="prep_note" name="prep_note" type="text" maxLength={200} defaultValue={t.prep_note} placeholder="Grab a bag from my favorite roaster so we can sip the same thing." />
             </div>
           </div>
         </div>

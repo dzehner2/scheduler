@@ -29,6 +29,14 @@ interface Props {
   group?: { start: string; seatsLeft: number; capacity: number } | null;
   /** Days (YYYY-MM-DD) the host named in an invitation; the calendar opens on them. */
   suggestedDays?: string[];
+  /** Pass from a landing page (answers, and maybe early or late times). */
+  lp?: string;
+  /** When early and late times are unlocked, e.g. "7 AM to 9 PM Dan's time". */
+  lateHours?: string;
+  /** Time zone the guest chose on the landing page. */
+  initialZone?: string;
+  /** "Before we meet": an optional link from the host. */
+  prep?: { label: string; url: string; note: string } | null;
   personal?: {
     note: string;
     common: { prompt: string; hostAnswer: string } | null;
@@ -96,12 +104,12 @@ export default function BookingWidget(p: Props) {
   const [feeling, setFeeling] = useState<Feeling | null>(null);
   const tip = feeling ? GUEST_TIPS[feeling] : null;
   const hasExtras = Boolean(
-    p.personal?.note || p.description || p.personal?.quote || p.personal?.common || p.personal?.walk || p.personal?.goal || p.askFeeling === true,
+    p.prep || p.personal?.note || p.description || p.personal?.quote || p.personal?.common || p.personal?.walk || p.personal?.goal || p.askFeeling === true,
   );
 
   // Detect the guest's time zone on the client only.
   useEffect(() => {
-    const z = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+    const z = p.initialZone || Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
     setZone(z);
     setZones(Intl.supportedValuesOf("timeZone"));
     const todayZ = DateTime.now().setZone(z).startOf("day");
@@ -119,7 +127,7 @@ export default function BookingWidget(p: Props) {
     const end = start.plus({ days: 7 });
     try {
       const res = await fetch(
-        `/api/slots?${p.handle ? `u=${encodeURIComponent(p.handle)}&` : ""}type=${encodeURIComponent(p.slug)}&start=${encodeURIComponent(start.toUTC().toISO()!)}&end=${encodeURIComponent(end.toUTC().toISO()!)}`,
+        `/api/slots?${p.handle ? `u=${encodeURIComponent(p.handle)}&` : ""}type=${encodeURIComponent(p.slug)}${p.lp ? `&lp=${encodeURIComponent(p.lp)}` : ""}&start=${encodeURIComponent(start.toUTC().toISO()!)}&end=${encodeURIComponent(end.toUTC().toISO()!)}`,
         { cache: "no-store" },
       );
       const body = await res.json();
@@ -129,7 +137,7 @@ export default function BookingWidget(p: Props) {
       setLoadError(err instanceof Error ? err.message : "Could not load times.");
       setSlots([]);
     }
-  }, [p.slug, p.handle]);
+  }, [p.slug, p.handle, p.lp]);
 
   useEffect(() => {
     if (weekStart && !p.group) load(weekStart);
@@ -197,7 +205,7 @@ export default function BookingWidget(p: Props) {
       const res = await fetch("/api/book", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...Object.fromEntries(f), walkOk: f.get("walkOk") === "1", u: p.handle, type: p.slug, start: slot }),
+        body: JSON.stringify({ ...Object.fromEntries(f), walkOk: f.get("walkOk") === "1", u: p.handle, type: p.slug, start: slot, lp: p.lp }),
       });
       const body = await res.json();
       if (!res.ok) {
@@ -283,6 +291,7 @@ export default function BookingWidget(p: Props) {
             </div>
             {formError && <div className="alert error">{formError}</div>}
             {suggestedText && <p className="suggested-note">{suggestedText}</p>}
+            {p.lateHours && <p className="suggested-note">Early and late times are open for you: {p.lateHours}.</p>}
             {weekStart && <div className="month-label">{weekStart.toFormat("LLLL yyyy")}</div>}
             <div className="days enter-each" key={weekStart?.toISODate() ?? "wk"}>
               {days.map((d) => {
@@ -432,6 +441,15 @@ export default function BookingWidget(p: Props) {
                 )}
               </div>
             )}
+            {p.prep && (
+              <div className="prep-box">
+                <strong>Before we meet</strong>
+                {p.prep.note && <p className="small" style={{ margin: "4px 0 8px" }}>{p.prep.note}</p>}
+                <a className="btn secondary small" href={p.prep.url} target="_blank" rel="noopener noreferrer">
+                  {p.prep.label || "Open the link"}
+                </a>
+              </div>
+            )}
             <p className="small">
               Need to change it? <a href={`/booking/${result.id}?t=${result.token}`}>Cancel or reschedule</a>
             </p>
@@ -448,6 +466,13 @@ export default function BookingWidget(p: Props) {
           </blockquote>
         )}
         {p.description && <p style={{ whiteSpace: "pre-wrap" }}>{p.description}</p>}
+        {p.prep && (
+          <div className="touch-preview prep-preview">
+            <span className="touch-preview-label">Before we meet</span>
+            {p.prep.note && <span className="small">{p.prep.note}</span>}
+            <a className="small" href={p.prep.url} target="_blank" rel="noopener noreferrer">{p.prep.label || p.prep.url}</a>
+          </div>
+        )}
         {p.personal?.quote && <QuoteRotator compact only={p.personal.quote === "rotate" ? undefined : p.personal.quote} />}
         {p.personal?.common && (
           <div className="touch-preview common-preview">

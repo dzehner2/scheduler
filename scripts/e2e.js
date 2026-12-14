@@ -846,6 +846,102 @@ const set = (q) => fetch(`${FAKE}/__set?${q}`);
   const anonCsv = await fetch(`${APP}/api/waitlist/export`);
   check(anonCsv.status === 404, "CSV export requires sign-in");
 
+  // 11c. Landing pages: a few questions send guests to the right link; cleared guests can book early or late
+  await owner.goto(`${APP}/dashboard/event-types/new`);
+  await owner.fill("#title", "Virtual coffee");
+  await owner.fill("#slug", "coffee");
+  await owner.fill("#prep_label", "Pick up some beans");
+  await owner.fill("#prep_url", "https://beans.example/shop");
+  await owner.fill("#prep_note", "Grab a bag so we sip the same thing.");
+  await owner.click("button:has-text('Save')");
+  await owner.waitForURL(/personalize\?new=1/);
+  check(true, "booking link saves a before-we-meet link");
+
+  await owner.goto(`${APP}/dashboard/event-types/landing/new`);
+  const lpNew = await owner.textContent("body");
+  check(lpNew.includes("personally or professionally") && lpNew.includes("Bear Cavalry Paints") && lpNew.includes("PYTHON Fasteners"), "new landing page starts from the personal or professional template");
+  check(lpNew.includes("How it flows") && lpNew.includes("Book: "), "editor shows a flow chart preview");
+  const coffeeVal = await owner.locator(".flow-option select").first().locator("option", { hasText: "Virtual coffee" }).getAttribute("value");
+  await owner.locator(".flow-option select").first().selectOption(coffeeVal);
+  await owner.fill("#slug", "intro");
+  await owner.click("button:has-text('Save landing page')");
+  await owner.waitForURL(/landing\/new\?error=/);
+  check((await owner.textContent("body")).includes("already have a booking link or landing page at that address"), "landing page cannot take a booking link's address");
+  await owner.locator(".flow-option select").first().selectOption(coffeeVal);
+  await owner.fill("#slug", "meet");
+  await owner.waitForTimeout(1200);
+  await owner.screenshot({ path: `${OUT}/shot-landing-editor.png`, fullPage: true });
+  await owner.click("button:has-text('Save landing page')");
+  await owner.waitForURL(/event-types\?saved=1/);
+  const lpList = await owner.textContent("body");
+  check(lpList.includes("Landing pages") && lpList.includes("Book time with Dan") && lpList.includes("early or late times"), "landing page listed under Booking links");
+
+  const ldCtx = await browser.newContext({ timezoneId: "Europe/London", viewport: { width: 1000, height: 820 } });
+  const ld = await ldCtx.newPage();
+  await ld.goto(`${APP}/meet`);
+  await ld.click("button.landing-option:has-text('Professionally')");
+  check((await ld.textContent("body")).includes("Which company would you like to talk about?"), "professional guests are asked which company");
+  await ld.click("text=Back");
+  await ld.click("button.landing-option:has-text('Personally')");
+  check((await ld.inputValue("#lp-tz")) === "Europe/London", "time zone is asked, prefilled from the guest's device");
+  await ld.waitForTimeout(1200);
+  await ld.screenshot({ path: `${OUT}/shot-landing-zone.png` });
+  await ld.click("button:has-text('Next')");
+  check((await ld.textContent("body")).includes("cleared an early or late time with Dan"), "guest in another time zone is offered early or late times");
+  await ld.check("input[type=checkbox]");
+  await ld.waitForTimeout(1200);
+  await ld.screenshot({ path: `${OUT}/shot-landing-late.png` });
+  await ld.click("button:has-text('See times')");
+  await ld.waitForURL(/\/coffee\?lp=/);
+  await ld.waitForSelector(".day");
+  const ldBody = await ld.textContent("body");
+  check(ldBody.includes("Early and late times are open for you"), "booking page says early and late times are open");
+  check(ldBody.includes("Before we meet") && ldBody.includes("Pick up some beans"), "booking page shows the before-we-meet link");
+  check((await ld.inputValue("#tz")) === "Europe/London", "booking page keeps the time zone from the landing page");
+  await ld.waitForTimeout(1200);
+  await ld.screenshot({ path: `${OUT}/shot-landing-book.png`, fullPage: true });
+
+  const lpPass = new URL(ld.url()).searchParams.get("lp");
+  const rs = DateTime.now().setZone(TZ).plus({ days: 1 }).startOf("day");
+  const range = `start=${encodeURIComponent(rs.toUTC().toISO())}&end=${encodeURIComponent(rs.plus({ days: 7 }).toUTC().toISO())}`;
+  const plainSlots = (await (await fetch(`${APP}/api/slots?type=coffee&${range}`)).json()).slots;
+  const lateSlots = (await (await fetch(`${APP}/api/slots?type=coffee&${range}&lp=${encodeURIComponent(lpPass)}`)).json()).slots;
+  const extra = lateSlots.filter((s) => !plainSlots.includes(s));
+  check(extra.length > 0 && extra.every((s) => { const h = DateTime.fromISO(s, { zone: TZ }).hour; return h < 9 || h >= 17; }), `pass adds only early or late slots (${extra.length} extra)`);
+  const forged = (await (await fetch(`${APP}/api/slots?type=coffee&${range}&lp=${encodeURIComponent(lpPass.slice(0, -3) + "abc")}`)).json()).slots;
+  check(forged.length === plainSlots.length, "a tampered pass unlocks nothing");
+  const otherLink = (await (await fetch(`${APP}/api/slots?type=intro&${range}&lp=${encodeURIComponent(lpPass)}`)).json()).slots;
+  const introPlain = (await (await fetch(`${APP}/api/slots?type=intro&${range}`)).json()).slots;
+  check(otherLink.length === introPlain.length, "a pass only works on the link it was made for");
+
+  const lateSlot = extra.find((s) => DateTime.fromISO(s, { zone: TZ }).hour >= 17);
+  const noPass = await fetch(`${APP}/api/book`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ type: "coffee", start: lateSlot, name: "Sam Sneaky", email: "sam@x.test" }) });
+  check(noPass.status === 409, "an evening time cannot be booked without the pass");
+  const withPass = await fetch(`${APP}/api/book`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ type: "coffee", start: lateSlot, name: "Alex Abroad", email: "alex@abroad.test", lp: lpPass }) });
+  check(withPass.status === 200, "a cleared guest books an evening time");
+  const evsLp = await (await fetch(`${FAKE}/__events`)).json();
+  const lpEvent = Object.values(evsLp).flat().find((e) => e.summary === "Virtual coffee with Alex Abroad");
+  check(!!lpEvent && lpEvent.description.includes('From your landing page "Book time with Dan"') && lpEvent.description.includes("Personally") && lpEvent.description.includes("Europe/London"), "calendar invite carries the landing page answers");
+  check(!!lpEvent && lpEvent.description.includes("cleared an early or late time") && lpEvent.description.includes("https://beans.example/shop"), "calendar invite flags the late time and has the before-we-meet link");
+  await owner.goto(`${APP}/dashboard`);
+  const dashLp = await owner.textContent("body");
+  check(dashLp.includes("Alex Abroad") && dashLp.includes("Early or late") && dashLp.includes("Personally"), "dashboard shows the answers and the early or late flag");
+
+  const sameZone = await (await fetch(`${APP}/api/landing/start`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ page: "meet", picks: ["personal"], timeZone: TZ, cleared: true }) })).json();
+  check(sameZone.url && sameZone.afterHours === false, "guests on the host's own clock do not unlock early or late times");
+  const work = await (await fetch(`${APP}/api/landing/start`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ page: "meet", picks: ["work", "c1"], timeZone: "Europe/London", cleared: true }) })).json();
+  check(work.afterHours === false && /\?lp=/.test(work.url) && !work.url.startsWith("/coffee"), "professional answers go to their own link, without early or late times");
+  const unfinished = await fetch(`${APP}/api/landing/start`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ page: "meet", picks: ["work"], timeZone: TZ }) });
+  check(unfinished.status === 400, "an unfinished set of answers is refused");
+
+  const ldPhone = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  await ldPhone.goto(`${APP}/meet`);
+  await ldPhone.waitForTimeout(1200);
+  check(!(await ldPhone.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)), "landing page fits a phone screen");
+  await ldPhone.screenshot({ path: `${OUT}/shot-landing-phone.png` });
+  await ldPhone.close();
+  await ldCtx.close();
+
   // 12. Owner removes the new user; their pages stop working
   await owner.goto(`${APP}/dashboard/users`);
   owner.once("dialog", (d) => d.accept());

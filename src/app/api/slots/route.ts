@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { CalendarUnavailableError } from "@/lib/accounts";
 import { availableSlots } from "@/lib/availability";
 import { getEventTypeBySlug } from "@/lib/eventTypes";
+import { readPass } from "@/lib/landing";
 import { recordUsage } from "@/lib/usage";
 
 export const dynamic = "force-dynamic";
@@ -23,7 +24,7 @@ export async function GET(req: NextRequest) {
   if (Math.max(start, Date.now()) >= end) return NextResponse.json({ slots: [] });
 
   try {
-    const slots = await availableSlots(t, start, end);
+    const slots = await availableSlots(t, start, end, await readPass(q.get("lp"), t));
     return NextResponse.json(
       { slots: slots.map((s) => new Date(s).toISOString()) },
       { headers: { "Cache-Control": "no-store" } },

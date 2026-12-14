@@ -246,7 +246,7 @@ create table if not exists friendships (
 alter table friendships add column if not exists last_seen_at timestamptz;
 alter table friendships add column if not exists cadence_weeks int not null default 4;
 alter table friendships add column if not exists snooze_until timestamptz;
--- The Monday "who's free this week" email (on unless turned off) and Dot the operator (shown unless hung up on)
+-- The Monday "who's free this week" email (on unless turned off) and Tom the operator (shown unless hung up on)
 alter table user_settings add column if not exists weekly_note boolean not null default true;
 alter table user_settings add column if not exists hide_operator boolean not null default false;
 -- One weekly note per person per week, so a retried send never doubles up
@@ -267,6 +267,25 @@ create unique index if not exists event_types_user_slug on event_types (user_id,
 
 alter table bookings add column if not exists user_id int references users(id) on delete cascade;
 create index if not exists bookings_user_time on bookings (user_id, block_start_at) where status = 'confirmed';
+-- Landing pages: a few questions that send a guest to the right booking link
+create table if not exists landing_pages (
+  id serial primary key,
+  user_id int not null references users(id) on delete cascade,
+  slug text not null,
+  title text not null,
+  intro text not null default '',
+  flow jsonb not null,
+  active boolean not null default true,
+  created_at timestamptz not null default now()
+);
+create unique index if not exists landing_pages_user_slug on landing_pages (user_id, slug);
+alter table bookings add column if not exists intake jsonb not null default '[]';
+alter table bookings add column if not exists after_hours boolean not null default false;
+alter table bookings add column if not exists landing_page_id int references landing_pages(id) on delete set null;
+-- "Before we meet": an optional link to share with guests (beans to brew before a virtual coffee, a reading, a form)
+alter table event_types add column if not exists prep_label text not null default '';
+alter table event_types add column if not exists prep_url text not null default '';
+alter table event_types add column if not exists prep_note text not null default '';
 `;
 
 /**

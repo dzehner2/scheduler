@@ -102,6 +102,16 @@ export default async function Bookings({ searchParams }: { searchParams: Promise
                       </div>
                     )}
                     {b.walk_ok && <div className="small" style={{ marginTop: 4 }}>Up for a walking call</div>}
+                    {(b.intake ?? []).length > 0 && (
+                      <ul className="intake small">
+                        {b.intake.map((x, i) => (
+                          <li key={i}>
+                            <span className="muted">{x.q}</span> {x.a}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    {b.after_hours && <div className="small" style={{ marginTop: 4 }}><span className="badge">Early or late</span> They said they cleared this time with you.</div>}
                     {b.notes && <div className="small" style={{ whiteSpace: "pre-wrap", marginTop: 4 }}>{b.notes}</div>}
                   </td>
                   <td className="actions" style={{ textAlign: "right" }}>

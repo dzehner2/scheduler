@@ -176,6 +176,7 @@ http
         const items = (events[calId] || [])
           .filter((e) => Date.parse(e.end) > min && Date.parse(e.start) < max)
           .map((e) => ({
+            id: e.id,
             status: "confirmed",
             transparency: e.transparency,
             start: e.allDay ? { date: e.start } : { dateTime: e.start },
@@ -183,6 +184,17 @@ http
             attendees: e.attendees,
           }));
         return json(res, 200, { items });
+      }
+      if (req.method === "PATCH" && m[2]) {
+        const id = decodeURIComponent(m[2]);
+        const ev = (events[calId] || []).find((e) => e.id === id);
+        if (!ev) return json(res, 404, { error: { message: "Not found" } });
+        const body = JSON.parse(await read(req));
+        if (body.start) ev.start = body.start.dateTime;
+        if (body.end) ev.end = body.end.dateTime;
+        ev.moves = (ev.moves || 0) + 1;
+        ev.sendUpdates = url.searchParams.get("sendUpdates");
+        return json(res, 200, { id: ev.id });
       }
       if (req.method === "DELETE") {
         const id = decodeURIComponent(m[2]);

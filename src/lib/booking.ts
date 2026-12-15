@@ -10,7 +10,7 @@ import { blockedRange, isSlotAvailable } from "./slots";
 import { MAX_ANSWER, MAX_GOAL, sameAnswer } from "./personalize";
 import { paymentFor, personalizePaymentUrl } from "./eventTypes";
 import { rulesWithPass, type LandingContext } from "./landing";
-import { hoursLabel } from "./landingFlow";
+import { hoursLabel, widenHours } from "./landingFlow";
 
 export class BookingError extends Error {
   constructor(
@@ -49,6 +49,12 @@ export interface BookingRow {
   /** Booked in early or late hours the guest unlocked on a landing page. */
   after_hours: boolean;
   landing_page_id: number | null;
+  /** Early and late hours this guest unlocked, kept so a move can use them too. */
+  late_window: { start: string; end: string } | null;
+  previous_start_at: Date | null;
+  rescheduled_at: Date | null;
+  rescheduled_by: "" | "guest" | "host";
+  reschedule_count: number;
   user_id: number;
   event_type_id: number | null;
   event_title: string;
@@ -72,6 +78,7 @@ export const deps = {
   busyTime,
   accessToken,
   insertEvent: google.insertEvent,
+  moveEvent: google.moveEvent,
   deleteEvent: google.deleteEvent,
   now: () => Date.now(),
 };
@@ -293,12 +300,13 @@ export async function createBooking(t: EventType, startMs: number, input: GuestI
       const [row] = await tx<BookingRow[]>`
         insert into bookings (id, user_id, event_type_id, event_title, start_at, end_at, block_start_at, block_end_at,
           guest_name, guest_email, guest_phone, notes, account_id, calendar_id, google_event_id, meet_link, cancel_token,
-          extra_events, common_answer, meeting_goal, walk_ok, intake, after_hours, landing_page_id)
+          extra_events, common_answer, meeting_goal, walk_ok, intake, after_hours, landing_page_id, late_window)
         values (${id}, ${t.user_id}, ${t.id}, ${t.title}, ${new Date(startMs)}, ${new Date(endMs)}, ${new Date(block.start)},
           ${new Date(block.end)}, ${guest.name}, ${guest.email}, ${guest.phone}, ${guest.notes},
           ${target.accountId}, ${target.calendarId}, ${event.id}, ${event.hangoutLink ?? null},
           ${cancelToken}, ${tx.json(extras as never)}, ${guest.commonAnswer}, ${guest.meetingGoal}, ${guest.walkOk},
-          ${tx.json((ctx?.answers ?? []) as never)}, ${afterHours}, ${ctx?.pageId ?? null})
+          ${tx.json((ctx?.answers ?? []) as never)}, ${afterHours}, ${ctx?.pageId ?? null},
+          ${ctx?.afterHours ? tx.json(ctx.afterHours as never) : null})
         returning *`;
       return row;
     } catch (err) {
@@ -348,4 +356,117 @@ export async function groupSeatsLeft(t: EventType): Promise<number> {
 export function paymentForBooking(t: EventType, b: Pick<BookingRow, "id" | "guest_email" | "created_at">) {
   const pay = paymentFor(t, new Date(b.created_at));
   return pay ? { url: personalizePaymentUrl(pay.url, b.guest_email, b.id), label: pay.label, recurring: pay.recurring } : null;
+}
+
+/** How many times one booking can be moved, so a link can't be used to shuffle someone's week forever. */
+export const MAX_MOVES = 5;
+
+/** Slot rules for moving a booking: the link's rules, plus any early or late hours the guest unlocked. */
+export function rulesForMove(t: EventType, b: Pick<BookingRow, "late_window">) {
+  const rules = rulesFor(t);
+  return b.late_window ? { ...rules, weeklyHours: widenHours(rules.weeklyHours, b.late_window) } : rules;
+}
+
+/** Why a booking can't be moved, or null when it can. */
+export function moveBlocker(b: BookingRow, t: EventType | null, now = Date.now()): string | null {
+  if (b.status !== "confirmed") return "This meeting is cancelled.";
+  if (b.start_at.getTime() <= now) return "This meeting has already started.";
+  if (!t || !t.active) return "This booking link is turned off, so the time can't be changed here.";
+  if (t.kind === "group") return "Group sessions have one set time.";
+  if (b.reschedule_count >= MAX_MOVES) return "This meeting has been moved a few times already. Please cancel and book again.";
+  if (!b.google_event_id || !b.account_id || !b.calendar_id) return "This meeting can't be moved.";
+  return null;
+}
+
+/** Calendar events that belong to this booking (main and silent copies). */
+export const bookingEventIds = (b: BookingRow) => [b.google_event_id, ...(b.extra_events ?? []).map((x) => x.event_id)].filter(Boolean) as string[];
+
+/**
+ * Move a booking to a new time. The same calendar event is moved, so the
+ * invite, Meet link and cancel link all stay; Google emails the guest the
+ * change. Copies on other calendars move quietly.
+ */
+export async function rescheduleBooking(b: BookingRow, t: EventType, startMs: number, by: "guest" | "host"): Promise<BookingRow> {
+  const blocked = moveBlocker(b, t, deps.now());
+  if (blocked) throw new BookingError(blocked, 409);
+  if (startMs === b.start_at.getTime()) throw new BookingError("That's the time it's already at.");
+  const settings = await getSettings(t.user_id);
+  const rules = rulesForMove(t, b);
+  const endMs = startMs + t.duration_min * 60_000;
+  const block = blockedRange(rules, startMs);
+  const sql = await db();
+
+  return sql.begin(async (tx) => {
+    await tx`select pg_advisory_xact_lock(${LOCK_KEY}, ${t.user_id})`;
+    const [fresh] = await tx<BookingRow[]>`select * from bookings where id = ${b.id} for update`;
+    if (!fresh || fresh.status !== "confirmed" || fresh.start_at.getTime() !== b.start_at.getTime()) {
+      throw new BookingError("This meeting just changed. Please reload the page.", 409);
+    }
+    const dayStart = DateTime.fromMillis(startMs, { zone: settings.time_zone }).startOf("day");
+    const busy = await deps.busyTime(
+      t.user_id,
+      Math.min(block.start, dayStart.toMillis()),
+      Math.max(block.end, dayStart.plus({ days: 1 }).toMillis()),
+      { bookingId: b.id, eventIds: bookingEventIds(b) },
+    );
+    const sameType = await tx<{ start_at: Date }[]>`
+      select start_at from bookings
+      where status = 'confirmed' and event_type_id = ${t.id} and id <> ${b.id}
+        and start_at >= ${dayStart.toJSDate()} and start_at < ${dayStart.plus({ days: 1 }).toJSDate()}`;
+    const confirmed = await tx<{ block_start_at: Date; block_end_at: Date }[]>`
+      select block_start_at, block_end_at from bookings
+      where status = 'confirmed' and user_id = ${t.user_id} and id <> ${b.id}
+        and block_end_at > ${new Date(block.start)} and block_start_at < ${new Date(block.end)}`;
+    const ok = isSlotAvailable(
+      {
+        rules,
+        timeZone: settings.time_zone,
+        now: deps.now(),
+        busy: [...busy, ...confirmed.map((c) => ({ start: c.block_start_at.getTime(), end: c.block_end_at.getTime() }))],
+        sameTypeBookingStarts: sameType.map((s) => s.start_at.getTime()),
+      },
+      startMs,
+    );
+    if (!ok) {
+      throw new BookingError(
+        t.theme === "brand" ? "Sorry, that time was just taken. Please pick another." : "Busy signal! That time was just taken. Please pick another.",
+        409,
+      );
+    }
+
+    await deps.moveEvent(await deps.accessToken(b.account_id!), b.calendar_id!, b.google_event_id!, {
+      start: startMs,
+      end: endMs,
+      timeZone: settings.time_zone,
+    });
+    for (const x of b.extra_events ?? []) {
+      try {
+        await deps.moveEvent(await deps.accessToken(x.account_id), x.calendar_id, x.event_id, { start: startMs, end: endMs, timeZone: settings.time_zone, notify: false });
+      } catch (err) {
+        console.error("Could not move booking copy", err);
+      }
+    }
+
+    // Still outside the usual hours? Only then keep the early or late flag.
+    const afterHours = !isSlotAvailable({ rules: rulesFor(t), timeZone: settings.time_zone, now: deps.now(), busy: [], sameTypeBookingStarts: [] }, startMs);
+    try {
+      const [row] = await tx<BookingRow[]>`
+        update bookings set start_at = ${new Date(startMs)}, end_at = ${new Date(endMs)},
+          block_start_at = ${new Date(block.start)}, block_end_at = ${new Date(block.end)},
+          previous_start_at = ${b.start_at}, rescheduled_at = now(), rescheduled_by = ${by},
+          reschedule_count = reschedule_count + 1, after_hours = ${afterHours && !!b.late_window}
+        where id = ${b.id} returning *`;
+      return row;
+    } catch (err) {
+      // Could not record it: put the calendar event back where it was.
+      await deps
+        .moveEvent(await deps.accessToken(b.account_id!), b.calendar_id!, b.google_event_id!, {
+          start: b.start_at.getTime(),
+          end: b.end_at.getTime(),
+          timeZone: settings.time_zone,
+        })
+        .catch(() => {});
+      throw err;
+    }
+  });
 }

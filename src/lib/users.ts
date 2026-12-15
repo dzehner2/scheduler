@@ -96,11 +96,16 @@ export async function userForLogin(email: string, allowSignup: boolean): Promise
   });
 }
 
-/** Public path of a user's booking link. */
-export async function linkPathFor(userId: number, slug: string): Promise<string> {
+/** The handle used in a user's public addresses (null for the primary owner, whose links sit at the root). */
+export async function publicHandleFor(userId: number): Promise<string | null> {
   const sql = await db();
   const [u] = await sql<{ handle: string | null; email: string }[]>`select handle, email from users where id = ${userId}`;
-  return linkPath(u && !isPrimaryOwner(u) ? u.handle : null, slug);
+  return u && !isPrimaryOwner(u) ? u.handle : null;
+}
+
+/** Public path of a user's booking link. */
+export async function linkPathFor(userId: number, slug: string): Promise<string> {
+  return linkPath(await publicHandleFor(userId), slug);
 }
 
 /** Public path of a booking link. */

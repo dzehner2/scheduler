@@ -82,6 +82,12 @@ export default async function Privacy() {
             that user. If the guest does not book, the answers are not saved.
           </p>
 
+          <p>
+            Anyone with a booking&apos;s manage link (sent in the calendar invite) can move it to another open time. The same
+            calendar event is moved, and Google emails the update to the people on the invite. When a guest moves a
+            meeting, the host may also get a short email about it through our email provider.
+          </p>
+
           <h2>Footprint estimate</h2>
           <p>
             To estimate Landline&apos;s energy use, it counts page views and requests per account per day. These are

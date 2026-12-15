@@ -62,6 +62,7 @@ export const DEV_LOG: DevEntry[] = [
   { pr: 25, date: "2026-12-12", title: "The Phone Book: friends' landlines and when they're free", linesChanged: 800, filesChanged: 15, builds: 2 },
   { pr: 26, date: "2026-12-12", title: "Overdue nudges, the weekly who's-free note, and Tom the operator", linesChanged: 1290, filesChanged: 21, builds: 2 },
   { pr: 27, date: "2026-12-14", title: "Landing pages with questions, early or late times for cleared guests, and a before-we-meet link", linesChanged: 1653, filesChanged: 26, builds: 2 },
+  { pr: 28, date: "2026-12-15", title: "Reschedule by moving the meeting instead of cancelling it", linesChanged: 758, filesChanged: 18, builds: 2 },
 ];
 
 export function devRequests(e: DevEntry, r = DEV_RATES): number {

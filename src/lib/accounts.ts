@@ -124,7 +124,14 @@ export async function syncCalendars(accountId: number): Promise<void> {
  * connected account, plus every booking calendar (default and per link) and confirmed bookings stored
  * here. All-day events and events marked Free don't count. Fails closed: if any calendar cannot be read, this throws.
  */
-export async function busyTime(userId: number, start: number, end: number): Promise<Interval[]> {
+/** Leave out one booking (and its calendar events) when checking a new time for it. */
+export interface BusyExclude {
+  bookingId: string;
+  eventIds: string[];
+}
+
+export async function busyTime(userId: number, start: number, end: number, exclude?: BusyExclude): Promise<Interval[]> {
+  const skip = exclude ? new Set(exclude.eventIds) : undefined;
   const sql = await db();
   const rows = await sql<{ account_id: number; google_id: string; access_role: string | null }[]>`
     select c.account_id, c.google_id, c.access_role from calendars c join accounts a on a.id = c.account_id
@@ -166,7 +173,7 @@ export async function busyTime(userId: number, start: number, end: number): Prom
         const readable = [...cals].filter(([, role]) => role !== "freeBusyReader").map(([id]) => id);
         const busyOnly = [...cals].filter(([, role]) => role === "freeBusyReader").map(([id]) => id);
         const parts = await Promise.all([
-          ...readable.map((id) => google.eventBusy(token, id, start, end)),
+          ...readable.map((id) => google.eventBusy(token, id, start, end, skip)),
           busyOnly.length ? google.freeBusy(token, busyOnly, start, end) : Promise.resolve([]),
         ]);
         return parts.flat();
@@ -179,7 +186,7 @@ export async function busyTime(userId: number, start: number, end: number): Prom
 
   const booked = await sql<{ block_start_at: Date; block_end_at: Date }[]>`
     select block_start_at, block_end_at from bookings
-    where status = 'confirmed' and user_id = ${userId}
+    where status = 'confirmed' and user_id = ${userId} and id::text <> ${exclude?.bookingId ?? ""}
       and block_end_at > ${new Date(start)} and block_start_at < ${new Date(end)}`;
 
   // Group sessions block the host's time on every other link, even before anyone books.

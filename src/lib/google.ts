@@ -153,7 +153,7 @@ export async function freeBusy(token: string, calendarIds: string[], start: numb
  * events marked Free can be skipped (see busyFromEvents). Needs read access to
  * the calendar's events; throws on any error so the caller fails closed.
  */
-export async function eventBusy(token: string, calendarId: string, start: number, end: number): Promise<Interval[]> {
+export async function eventBusy(token: string, calendarId: string, start: number, end: number, skipIds?: Set<string>): Promise<Interval[]> {
   const items: CalendarEventLite[] = [];
   let pageToken: string | undefined;
   do {
@@ -163,14 +163,15 @@ export async function eventBusy(token: string, calendarId: string, start: number
       singleEvents: "true",
       showDeleted: "false",
       maxResults: "2500",
-      fields: "items(status,transparency,eventType,start,end,attendees(self,responseStatus)),nextPageToken",
+      fields: "items(id,status,transparency,eventType,start,end,attendees(self,responseStatus)),nextPageToken",
     });
     if (pageToken) p.set("pageToken", pageToken);
-    const res = await call<{ items?: CalendarEventLite[]; nextPageToken?: string }>(
+    const res = await call<{ items?: (CalendarEventLite & { id?: string })[]; nextPageToken?: string }>(
       `${CAL}/calendars/${encodeURIComponent(calendarId)}/events?${p}`,
       { token },
     );
-    items.push(...(res.items ?? []));
+    // A meeting being moved does not block its own new time.
+    items.push(...(res.items ?? []).filter((e) => !(skipIds && e.id && skipIds.has(e.id))));
     pageToken = res.nextPageToken;
   } while (pageToken);
   return busyFromEvents(items);
@@ -214,6 +215,27 @@ export async function insertEvent(
         : {}),
     }),
   });
+}
+
+/** Move an event to a new time. Google emails attendees the update unless notify is false. */
+export async function moveEvent(
+  token: string,
+  calendarId: string,
+  eventId: string,
+  e: { start: number; end: number; timeZone: string; notify?: boolean },
+): Promise<void> {
+  await call(
+    `${CAL}/calendars/${encodeURIComponent(calendarId)}/events/${encodeURIComponent(eventId)}?sendUpdates=${e.notify === false ? "none" : "all"}`,
+    {
+      method: "PATCH",
+      token,
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        start: { dateTime: new Date(e.start).toISOString(), timeZone: e.timeZone },
+        end: { dateTime: new Date(e.end).toISOString(), timeZone: e.timeZone },
+      }),
+    },
+  );
 }
 
 export async function deleteEvent(token: string, calendarId: string, eventId: string, notify = true): Promise<void> {

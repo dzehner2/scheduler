@@ -1096,3 +1096,12 @@ button[aria-busy="true"] { cursor: progress; opacity: 0.75; }
 .fc-branches > li { display: grid; gap: 6px; position: relative; }
 .fc-branches > li::before { content: ""; position: absolute; left: -16px; top: 11px; width: 12px; border-top: 2px solid var(--line); }
 .fc-answer { font-size: 13px; color: var(--muted); font-weight: 600; }
+
+/* ---------- Rescheduling ---------- */
+.manage-when { margin: 0; font-size: 18px; }
+.move-diff { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; font-size: 18px; }
+.move-old { text-decoration: line-through; color: var(--muted); }
+.move-arrow { color: var(--muted); font-size: 14px; }
+.move-new { color: var(--ink); }
+.day.current { outline: 2px dashed var(--muted); outline-offset: 2px; }
+td.actions .btn { display: inline-block; }

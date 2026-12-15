@@ -3,6 +3,7 @@ import { CalendarUnavailableError } from "@/lib/accounts";
 import { availableSlots } from "@/lib/availability";
 import { getEventTypeBySlug } from "@/lib/eventTypes";
 import { readPass } from "@/lib/landing";
+import { getBooking, moveBlocker, tokenMatches } from "@/lib/booking";
 import { recordUsage } from "@/lib/usage";
 
 export const dynamic = "force-dynamic";
@@ -24,7 +25,16 @@ export async function GET(req: NextRequest) {
   if (Math.max(start, Date.now()) >= end) return NextResponse.json({ slots: [] });
 
   try {
-    const slots = await availableSlots(t, start, end, await readPass(q.get("lp"), t));
+    // Moving a booking: ?move=<booking id>&t=<its manage token>
+    let moving = null;
+    if (q.get("move")) {
+      const b = await getBooking(q.get("move")!);
+      if (!b || !tokenMatches(b, q.get("t")) || b.event_type_id !== t.id) return NextResponse.json({ error: "Not found" }, { status: 404 });
+      const blocked = moveBlocker(b, t);
+      if (blocked) return NextResponse.json({ error: blocked }, { status: 409 });
+      moving = b;
+    }
+    const slots = await availableSlots(t, start, end, moving ? null : await readPass(q.get("lp"), t), moving);
     return NextResponse.json(
       { slots: slots.map((s) => new Date(s).toISOString()) },
       { headers: { "Cache-Control": "no-store" } },

@@ -286,6 +286,12 @@ alter table bookings add column if not exists landing_page_id int references lan
 alter table event_types add column if not exists prep_label text not null default '';
 alter table event_types add column if not exists prep_url text not null default '';
 alter table event_types add column if not exists prep_note text not null default '';
+-- Rescheduling moves the same booking (and calendar event) to a new time
+alter table bookings add column if not exists late_window jsonb;
+alter table bookings add column if not exists previous_start_at timestamptz;
+alter table bookings add column if not exists rescheduled_at timestamptz;
+alter table bookings add column if not exists rescheduled_by text not null default '';
+alter table bookings add column if not exists reschedule_count int not null default 0;
 `;
 
 /**

@@ -70,6 +70,11 @@ export default async function Bookings({ searchParams }: { searchParams: Promise
                 <tr key={b.id} className={b.status !== "confirmed" ? "cancelled" : undefined}>
                   <td className="when" style={{ whiteSpace: "nowrap" }}>
                     <span className="when-time">{fmt(b.start_at)}</span>
+                    {b.previous_start_at && b.status === "confirmed" && (
+                      <div className="small muted">
+                        Moved by {b.rescheduled_by === "host" ? "you" : "guest"} from {fmt(b.previous_start_at)}
+                      </div>
+                    )}
                     {b.status !== "confirmed" && (
                       <>
                         {" "}
@@ -115,6 +120,11 @@ export default async function Bookings({ searchParams }: { searchParams: Promise
                     {b.notes && <div className="small" style={{ whiteSpace: "pre-wrap", marginTop: 4 }}>{b.notes}</div>}
                   </td>
                   <td className="actions" style={{ textAlign: "right" }}>
+                    {b.status === "confirmed" && b.start_at > new Date() && b.google_event_id && (
+                      <a className="btn secondary small" href={`/booking/${b.id}?t=${encodeURIComponent(b.cancel_token)}&move=1`} style={{ marginBottom: 6 }}>
+                        Reschedule
+                      </a>
+                    )}
                     {b.status === "confirmed" && b.start_at > new Date() && (
                       <form action={cancelBookingAction}>
                         <input type="hidden" name="id" value={b.id} />

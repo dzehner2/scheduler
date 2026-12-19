@@ -7,6 +7,7 @@ import { getSettings } from "@/lib/eventTypes";
 import { currentUser, startSession } from "@/lib/session";
 import { SignupFullError, userForLogin } from "@/lib/users";
 import { INVITE_COOKIE } from "@/lib/phonebook";
+import { SOURCE_COOKIE } from "@/lib/signupSource";
 
 function fail(message: string, to = "/login") {
   const url = new URL(to, config.appUrl);
@@ -39,7 +40,7 @@ export async function GET(req: NextRequest) {
     if (state.mode === "login" || state.mode === "signup") {
       let user;
       try {
-        user = await userForLogin(email, state.mode === "signup");
+        user = await userForLogin(email, state.mode === "signup", req.cookies.get(SOURCE_COOKIE)?.value ?? null);
       } catch (err) {
         if (err instanceof SignupFullError) {
           return fail("Those spots just filled up. Join the waitlist below and you will hear when one opens.", "/signup");
@@ -56,6 +57,7 @@ export async function GET(req: NextRequest) {
       const next = invited ? "/dashboard/phonebook" : answered ? "/dashboard" : "/dashboard/welcome";
       const res = NextResponse.redirect(new URL(next, config.appUrl));
       res.cookies.delete("sched_oauth");
+      res.cookies.delete(SOURCE_COOKIE);
       return res;
     }
 

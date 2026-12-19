@@ -167,8 +167,25 @@ export default async function Privacy() {
             applies to it.
           </p>
 
+          <h2>Page visit counts</h2>
+          <p>
+            The homepage and the sign-up page use Vercel Web Analytics to count visits. It records the page, the site
+            that sent you, your country and your browser and device type. It does not use cookies, does not record
+            your IP address, and cannot tell who you are or follow you to other sites. Booking pages and signed-in
+            pages are not counted.
+          </p>
+          <p>
+            If you sign up after booking a time with someone, Landline notes that your account came from a booking
+            confirmation, so the team can see how many guests go on to make their own Landline. It does not record
+            whose page you booked on.
+          </p>
+
           <h2>Cookies</h2>
-          <p>Landline uses one cookie to keep you signed in to your account. It does not use tracking or advertising cookies.</p>
+          <p>
+            Landline uses one cookie to keep you signed in to your account, and a few short-lived cookies while you sign
+            in: one that protects the Google sign-in, and ones that remember a friend&apos;s Phone Book invitation or a
+            Make your own Landline button you came from. It does not use tracking or advertising cookies.
+          </p>
 
           <h2>Contact</h2>
           <p>Questions about this policy: {contact ? <a href={`mailto:${contact}`}>{contact}</a> : name}.</p>

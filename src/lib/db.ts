@@ -153,6 +153,7 @@ create table if not exists users (
   role text not null default 'user',
   created_at timestamptz not null default now()
 );
+alter table users add column if not exists signup_source text;
 create table if not exists bug_reports (
   id serial primary key,
   user_id int references users(id) on delete cascade,

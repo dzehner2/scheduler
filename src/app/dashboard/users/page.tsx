@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { getSettings } from "@/lib/eventTypes";
 import { requireAdmin } from "@/lib/session";
 import { signupLimit } from "@/lib/users";
+import { sourceLabel } from "@/lib/signupSource";
 import { removeUser, saveSignupLimit } from "../actions";
 
 interface Row {
@@ -13,6 +14,7 @@ interface Row {
   handle: string | null;
   role: string;
   created_at: Date;
+  signup_source: string | null;
   links: number;
   bookings: number;
 }
@@ -24,11 +26,12 @@ export default async function Users({ searchParams }: { searchParams: Promise<{ 
   const { time_zone } = await getSettings(me.id);
   const limit = await signupLimit();
   const rows = await sql<Row[]>`
-    select u.id, u.email, u.handle, u.role, u.created_at,
+    select u.id, u.email, u.handle, u.role, u.created_at, u.signup_source,
       (select count(*)::int from event_types e where e.user_id = u.id) as links,
       (select count(*)::int from bookings b where b.user_id = u.id and b.status = 'confirmed') as bookings
     from users u order by (u.role = 'admin') desc, u.created_at`;
   const regular = rows.filter((r) => r.role === "user").length;
+  const fromGuests = rows.filter((r) => r.role === "user" && r.signup_source === "guest").length;
 
   return (
     <>
@@ -36,6 +39,10 @@ export default async function Users({ searchParams }: { searchParams: Promise<{ 
       <p className="muted small">
         {regular} of {limit} sign-up spots used. You only see each person&apos;s email and counts here, never their
         calendars or bookings.
+      </p>
+      <p className="small" data-testid="guest-hosts">
+        <strong>{fromGuests}</strong> of {regular} {regular === 1 ? "person" : "people"} signed up after booking a time
+        with someone (the Make your own Landline button on the booking confirmation).
       </p>
       {error && <div className="alert error">{error}</div>}
       {saved && <div className="alert ok">Saved.</div>}
@@ -49,6 +56,7 @@ export default async function Users({ searchParams }: { searchParams: Promise<{ 
               <th>Links</th>
               <th>Upcoming and past bookings</th>
               <th>Joined</th>
+              <th>Came from</th>
               <th><span className="sr-only">Actions</span></th>
             </tr>
           </thead>
@@ -70,6 +78,7 @@ export default async function Users({ searchParams }: { searchParams: Promise<{ 
                 <td className="small" style={{ whiteSpace: "nowrap" }}>
                   {DateTime.fromJSDate(r.created_at, { zone: time_zone }).toFormat("LLL d, yyyy")}
                 </td>
+                <td className="small">{sourceLabel(r.signup_source) ?? ""}</td>
                 <td style={{ textAlign: "right" }}>
                   {r.role === "user" && (
                     <form action={removeUser}>

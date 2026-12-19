@@ -2,6 +2,7 @@ import Link from "next/link";
 import Footer from "@/components/Footer";
 import Logo from "@/components/Logo";
 import QuoteRotator from "@/components/QuoteRotator";
+import { Analytics } from "@vercel/analytics/next";
 
 export const dynamic = "force-dynamic";
 
@@ -46,6 +47,7 @@ export default async function Home() {
         </div>
       </main>
       <Footer />
+      <Analytics />
     </>
   );
 }

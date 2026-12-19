@@ -4,6 +4,7 @@ import { randomToken, sign } from "@/lib/crypto";
 import { authUrl } from "@/lib/google";
 import { currentUser } from "@/lib/session";
 import { INVITE_COOKIE, TOKEN_RE } from "@/lib/phonebook";
+import { SOURCE_COOKIE, cleanSource } from "@/lib/signupSource";
 
 export async function GET(req: NextRequest) {
   const m = req.nextUrl.searchParams.get("mode");
@@ -29,6 +30,17 @@ export async function GET(req: NextRequest) {
       sameSite: "lax",
       path: "/",
       maxAge: 86_400,
+    });
+  }
+  // Came from a "Make your own Landline" button: remember it so the new account can be counted.
+  const ref = cleanSource(req.nextUrl.searchParams.get("ref"));
+  if (ref && mode === "signup") {
+    res.cookies.set(SOURCE_COOKIE, ref, {
+      httpOnly: true,
+      secure: config.appUrl.startsWith("https://"),
+      sameSite: "lax",
+      path: "/",
+      maxAge: 3_600,
     });
   }
   return res;

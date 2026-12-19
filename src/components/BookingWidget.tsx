@@ -1,4 +1,5 @@
 "use client";
+import { GUEST_SIGNUP_HREF } from "@/lib/signupSource";
 import { DateTime } from "luxon";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { FEELINGS, GUEST_TIPS, type Feeling } from "@/lib/wellbeing";
@@ -453,6 +454,17 @@ export default function BookingWidget(p: Props) {
             <p className="small">
               Need to change it? <a href={`/booking/${result.id}?t=${result.token}`}>Cancel or reschedule</a>
             </p>
+            {!p.branded && (
+              <div className="own-box">
+                <strong>That was easy, right?</strong>
+                <p className="small" style={{ margin: "4px 0 8px" }}>
+                  Get a link like this for your own plans. It checks every calendar you have and only shows free times.
+                </p>
+                <a className="btn secondary small" href={GUEST_SIGNUP_HREF}>
+                  Make your own Landline
+                </a>
+              </div>
+            )}
           </div>
         )}
       </div>

@@ -1,3 +1,4 @@
+import { cleanSource } from "./signupSource";
 import { config } from "./config";
 import { db } from "./db";
 import { RESERVED_SLUGS } from "./eventTypes";
@@ -8,6 +9,7 @@ export interface User {
   handle: string | null;
   role: "admin" | "user";
   created_at: Date;
+  signup_source?: string | null;
 }
 
 export const isOwnerEmail = (email: string) => config.ownerEmails.includes(email.toLowerCase());
@@ -68,7 +70,11 @@ export class SignupFullError extends Error {}
  * - Existing users sign in.
  * - New people get an account only when `allowSignup` and a spot is open.
  */
-export async function userForLogin(email: string, allowSignup: boolean): Promise<User | null> {
+export async function userForLogin(
+  email: string,
+  allowSignup: boolean,
+  source: string | null = null,
+): Promise<User | null> {
   email = email.toLowerCase();
   const sql = await db();
   if (isOwnerEmail(email)) {
@@ -90,7 +96,8 @@ export async function userForLogin(email: string, allowSignup: boolean): Promise
     const [s] = await tx<{ signup_limit: number }[]>`select signup_limit from settings where id = 1`;
     if (n >= (s?.signup_limit ?? 5)) throw new SignupFullError();
     const handle = await uniqueHandle(email);
-    const [u] = await tx<User[]>`insert into users (email, role, handle) values (${email}, 'user', ${handle}) returning *`;
+    const [u] = await tx<User[]>`insert into users (email, role, handle, signup_source)
+      values (${email}, 'user', ${handle}, ${cleanSource(source)}) returning *`;
     await tx`insert into user_settings (user_id) values (${u.id})`;
     return u;
   });

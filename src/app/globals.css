@@ -1105,3 +1105,10 @@ button[aria-busy="true"] { cursor: progress; opacity: 0.75; }
 .move-new { color: var(--ink); }
 .day.current { outline: 2px dashed var(--muted); outline-offset: 2px; }
 td.actions .btn { display: inline-block; }
+
+/* Guest to host: "Make your own Landline" on the booking confirmation */
+.own-box {
+  border-top: 1px dashed var(--line, rgba(0, 0, 0, 0.15));
+  padding-top: 14px;
+  margin-top: 4px;
+}

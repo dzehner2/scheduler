@@ -3,12 +3,15 @@ import Footer from "@/components/Footer";
 import Logo from "@/components/Logo";
 import WaitlistForm from "@/components/WaitlistForm";
 import { signupLimit, spotsLeft } from "@/lib/users";
+import { cleanSource } from "@/lib/signupSource";
+import { Analytics } from "@vercel/analytics/next";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Get your own Landline" };
 
-export default async function Signup({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
-  const { error } = await searchParams;
+export default async function Signup({ searchParams }: { searchParams: Promise<{ error?: string; ref?: string }> }) {
+  const { error, ref: rawRef } = await searchParams;
+  const ref = cleanSource(rawRef);
   const coffee = process.env.COFFEE_URL;
   const coffeeOk = !!coffee && /^https:\/\/\S+$/.test(coffee);
   const [left, limit] = await Promise.all([spotsLeft(), signupLimit()]);
@@ -38,7 +41,7 @@ export default async function Signup({ searchParams }: { searchParams: Promise<{
                 is not verified yet; that is expected for a small app. Click Advanced, then Go to Landline.
               </p>
               <div>
-                <a className="btn" href="/api/auth/google?mode=signup">
+                <a className="btn" href={`/api/auth/google?mode=signup${ref ? `&ref=${ref}` : ""}`}>
                   Sign up with Google
                 </a>
               </div>
@@ -58,6 +61,7 @@ export default async function Signup({ searchParams }: { searchParams: Promise<{
         </div>
       </main>
       <Footer />
+      <Analytics />
     </>
   );
 }

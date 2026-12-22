@@ -1,3 +1,7 @@
+import Link from "next/link";
+import UpgradeNote from "@/components/UpgradeNote";
+import { canAdd } from "@/lib/planRules";
+import { planState, planUsage } from "@/lib/plans";
 import SubmitButton from "@/components/SubmitButton";
 import { DateTime } from "luxon";
 import { notFound } from "next/navigation";
@@ -77,14 +81,26 @@ export default async function EditEventType({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; limit?: string }>;
 }) {
   const { id } = await params;
-  const { error } = await searchParams;
+  const { error, limit } = await searchParams;
   const me = await requireUser();
   const existing = id === "new" ? null : await getEventType(Number(id), me.id);
   if (id !== "new" && !existing) notFound();
   const t = existing ?? { ...DEFAULTS, id: 0, user_id: me.id };
+  const plan = await planState(me.id);
+  if (!existing && !canAdd(plan, "links", (await planUsage(me.id)).links)) {
+    return (
+      <>
+        <h1>New booking link</h1>
+        <UpgradeNote feature="links" />
+        <p>
+          <Link href="/dashboard/event-types">Back to your booking links</Link>
+        </p>
+      </>
+    );
+  }
   const sql = await db();
   const settings = await getSettings(me.id);
   const groupLocal = t.group_start ? DateTime.fromJSDate(new Date(t.group_start), { zone: settings.time_zone }).toFormat("yyyy-LL-dd'T'HH:mm") : "";
@@ -100,6 +116,7 @@ export default async function EditEventType({
     <>
       <h1>{existing ? "Edit booking link" : "New booking link"}</h1>
       {error && <div className="alert error">{error}</div>}
+      <UpgradeNote feature={limit} />
       <form action={saveEventType} className="stack link-form">
         {existing && <input type="hidden" name="id" value={existing.id} />}
         <div className="card stack">

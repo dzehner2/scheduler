@@ -6,7 +6,9 @@ import { getSettings } from "@/lib/eventTypes";
 import { requireAdmin } from "@/lib/session";
 import { signupLimit } from "@/lib/users";
 import { sourceLabel } from "@/lib/signupSource";
-import { removeUser, saveSignupLimit } from "../actions";
+import { PLAN_LABEL, PLANS } from "@/lib/planRules";
+import { plansEnforced } from "@/lib/plans";
+import { removeUser, savePlanSettings, saveSignupLimit, saveUserPlan } from "../actions";
 
 interface Row {
   id: number;
@@ -15,6 +17,8 @@ interface Row {
   role: string;
   created_at: Date;
   signup_source: string | null;
+  plan: string;
+  plus_interest_at: Date | null;
   links: number;
   bookings: number;
 }
@@ -25,13 +29,15 @@ export default async function Users({ searchParams }: { searchParams: Promise<{ 
   const sql = await db();
   const { time_zone } = await getSettings(me.id);
   const limit = await signupLimit();
+  const enforced = await plansEnforced();
   const rows = await sql<Row[]>`
-    select u.id, u.email, u.handle, u.role, u.created_at, u.signup_source,
+    select u.id, u.email, u.handle, u.role, u.created_at, u.signup_source, u.plan, u.plus_interest_at,
       (select count(*)::int from event_types e where e.user_id = u.id) as links,
       (select count(*)::int from bookings b where b.user_id = u.id and b.status = 'confirmed') as bookings
     from users u order by (u.role = 'admin') desc, u.created_at`;
   const regular = rows.filter((r) => r.role === "user").length;
   const fromGuests = rows.filter((r) => r.role === "user" && r.signup_source === "guest").length;
+  const wantPlus = rows.filter((r) => r.role === "user" && r.plus_interest_at).length;
 
   return (
     <>
@@ -57,6 +63,7 @@ export default async function Users({ searchParams }: { searchParams: Promise<{ 
               <th>Upcoming and past bookings</th>
               <th>Joined</th>
               <th>Came from</th>
+              <th>Plan</th>
               <th><span className="sr-only">Actions</span></th>
             </tr>
           </thead>
@@ -79,6 +86,24 @@ export default async function Users({ searchParams }: { searchParams: Promise<{ 
                   {DateTime.fromJSDate(r.created_at, { zone: time_zone }).toFormat("LLL d, yyyy")}
                 </td>
                 <td className="small">{sourceLabel(r.signup_source) ?? ""}</td>
+                <td className="small">
+                  {r.role === "admin" ? (
+                    "Owner"
+                  ) : (
+                    <form action={saveUserPlan} className="row" style={{ gap: 6, flexWrap: "nowrap" }}>
+                      <input type="hidden" name="id" value={r.id} />
+                      <select name="plan" defaultValue={r.plan} aria-label={`Plan for ${r.email}`}>
+                        {PLANS.map((p) => (
+                          <option key={p} value={p}>
+                            {PLAN_LABEL[p]}
+                          </option>
+                        ))}
+                      </select>
+                      <SubmitButton className="btn secondary small">Set</SubmitButton>
+                    </form>
+                  )}
+                  {r.plus_interest_at && <div className="muted">Wants Plus</div>}
+                </td>
                 <td style={{ textAlign: "right" }}>
                   {r.role === "user" && (
                     <form action={removeUser}>
@@ -94,6 +119,21 @@ export default async function Users({ searchParams }: { searchParams: Promise<{ 
           </tbody>
         </table>
       </div>
+
+      <form className="card stack" action={savePlanSettings}>
+        <h2>Plan limits</h2>
+        <p className="muted small">
+          Off until paid plans open. When on, people on Free get 2 calendar accounts, 3 booking links and 5 batches of
+          AI drafts a month, and Plus features are locked. Links that already use a Plus feature keep working. You are
+          never limited. {wantPlus} {wantPlus === 1 ? "person has" : "people have"} asked to hear when Plus opens.
+        </p>
+        <label className="row" style={{ gap: 8 }}>
+          <input type="checkbox" name="enforced" defaultChecked={enforced} /> Turn on Free plan limits
+        </label>
+        <div>
+          <SubmitButton className="btn secondary small" pending="Saving...">Save</SubmitButton>
+        </div>
+      </form>
 
       <form className="card stack" action={saveSignupLimit}>
         <h2>Open sign-up spots</h2>

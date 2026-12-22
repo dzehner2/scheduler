@@ -1,4 +1,8 @@
 import SubmitButton from "@/components/SubmitButton";
+import PlanCard from "@/components/PlanCard";
+import UpgradeNote from "@/components/UpgradeNote";
+import { canAdd } from "@/lib/planRules";
+import { planState, planUsage } from "@/lib/plans";
 import { db } from "@/lib/db";
 import { config } from "@/lib/config";
 import { getSettings } from "@/lib/eventTypes";
@@ -25,13 +29,15 @@ interface Row {
 export default async function Calendars({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string; saved?: string; connected?: string; welcome?: string; newvibe?: string; vibeerror?: string }>;
+  searchParams: Promise<{ error?: string; saved?: string; connected?: string; welcome?: string; newvibe?: string; vibeerror?: string; limit?: string }>;
 }) {
-  const { error, saved, connected, welcome, newvibe, vibeerror } = await searchParams;
+  const { error, saved, connected, welcome, newvibe, vibeerror, limit } = await searchParams;
   const me = await requireUser();
   const atRoot = isPrimaryOwner(me);
   const sql = await db();
   const settings = await getSettings(me.id);
+  const [plan, usage] = await Promise.all([planState(me.id), planUsage(me.id, settings.time_zone)]);
+  const canConnect = canAdd(plan, "calendars", usage.calendars);
   const rows = await sql<Row[]>`
     select a.id as account_id, a.email, a.status, a.last_error, c.google_id, c.summary, c.color, c.access_role, c.check_conflicts
     from accounts a left join calendars c on c.account_id = a.id
@@ -65,6 +71,7 @@ export default async function Calendars({
         them are free.
       </p>
       {error && <div className="alert error">{error}</div>}
+      {limit !== "vibes" && <UpgradeNote feature={limit} />}
       {saved && <div className="alert ok">Settings saved.</div>}
       {connected && <div className="alert ok">Connected {connected}.</div>}
 
@@ -129,10 +136,16 @@ export default async function Calendars({
           Add each Google account whose calendars should block your availability, for example a work account and a
           personal account. You will be asked to choose the account at Google.
         </p>
-        <a className="btn" href="/api/auth/google?mode=connect">
-          Connect a Google account
-        </a>
+        {canConnect ? (
+          <a className="btn" href="/api/auth/google?mode=connect">
+            Connect a Google account
+          </a>
+        ) : (
+          <UpgradeNote feature="calendars" />
+        )}
       </div>
+
+      <PlanCard state={plan} usage={usage} />
 
       {!atRoot && (
         <form className="card stack" action={saveHandle}>
@@ -161,6 +174,7 @@ export default async function Calendars({
           {" "}Applies to your Landline-style links and this dashboard. Company-branded links keep their branding.
         </p>
         {vibeerror && <div className="alert error">{vibeerror}</div>}
+        {limit === "vibes" && <UpgradeNote feature="vibes" />}
         {fresh && <div className="alert ok">New vibe: <strong>{fresh.name}</strong>. It&apos;s previewing now. Save to keep it, or pick another.</div>}
         <VibePicker key={newvibe ?? "vibes"} current={currentVibe} customs={mine} initial={fresh?.key} />
         {designerEnabled() && (

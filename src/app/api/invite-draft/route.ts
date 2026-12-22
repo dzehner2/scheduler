@@ -4,6 +4,8 @@ import { buildInvitation, isOccasion, isTone } from "@/lib/invite";
 import { inviteContext } from "@/lib/inviteContext";
 import { MAX_NOTE, writeInvitations } from "@/lib/inviteWriter";
 import { currentUser } from "@/lib/session";
+import { planState, planUsage } from "@/lib/plans";
+import { draftsLeft, FEATURE_NOTE } from "@/lib/planRules";
 
 /** Three extra invitation drafts written by Claude. Signed-in hosts only; returns text, sends nothing. */
 export async function POST(req: NextRequest) {
@@ -22,6 +24,10 @@ export async function POST(req: NextRequest) {
   const skip = Math.min(10, Math.max(0, Number(body.skip) || 0));
 
   const settings = await getSettings(me.id);
+  const [plan, usage] = await Promise.all([planState(me.id), planUsage(me.id, settings.time_zone)]);
+  if (draftsLeft(plan, usage.draftsThisMonth) === 0) {
+    return NextResponse.json({ error: FEATURE_NOTE["ai-drafts"], upgrade: true }, { status: 402 });
+  }
   const { days, link } = await inviteContext(me, t, settings.time_zone, count, skip);
   const template = buildInvitation({ occasion, tone, hostName: settings.display_name, guestName: to, days, link });
   const result = await writeInvitations({ occasion, tone, hostName: settings.display_name, guestName: to, days, link, note, template }, me.id);

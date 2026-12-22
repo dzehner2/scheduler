@@ -1112,3 +1112,22 @@ td.actions .btn { display: inline-block; }
   padding-top: 14px;
   margin-top: 4px;
 }
+
+/* Plans: upgrade note, plan card, pricing page */
+.alert.upgrade {
+  background: rgba(17, 122, 79, 0.08);
+  border: 1px solid rgba(17, 122, 79, 0.35);
+}
+.plan-card .plan-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.plan-meter-row { display: flex; justify-content: space-between; gap: 12px; font-size: 0.95rem; }
+.plan-full { font-weight: 600; }
+.plan-bar { height: 6px; border-radius: 3px; background: rgba(0, 0, 0, 0.08); margin-top: 4px; overflow: hidden; }
+.plan-bar > div { height: 100%; background: currentColor; opacity: 0.45; }
+.plan-bar > div.plan-bar-full { opacity: 0.85; }
+.plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+.plan { border: 1px solid rgba(0, 0, 0, 0.15); border-radius: 12px; padding: 16px 18px; }
+.plan h2 { margin: 0 0 6px; }
+.plan ul { padding-left: 18px; margin: 8px 0 0; }
+.plan li { margin: 4px 0; }
+.plan-price { font-size: 1.8rem; font-weight: 700; margin: 0 0 8px; }
+.plan-main { border-width: 2px; }

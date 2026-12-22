@@ -20,6 +20,7 @@ export default function InviteDraft({ initial, subject, ai }: { initial: string;
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [upgrade, setUpgrade] = useState(false);
   const [drafts, setDrafts] = useState<{ label: string; text: string }[]>([]);
   const box = useRef<HTMLTextAreaElement>(null);
 
@@ -27,6 +28,7 @@ export default function InviteDraft({ initial, subject, ai }: { initial: string;
     if (!ai) return;
     setBusy(true);
     setError("");
+    setUpgrade(false);
     try {
       const res = await fetch("/api/invite-draft", {
         method: "POST",
@@ -34,6 +36,7 @@ export default function InviteDraft({ initial, subject, ai }: { initial: string;
         body: JSON.stringify({ ...ai, note }),
       });
       const data = await res.json().catch(() => ({}));
+      setUpgrade(!!data.upgrade);
       if (!res.ok || !Array.isArray(data.drafts)) setError(data.error || "Couldn't write drafts just now. Try again in a minute.");
       else setDrafts(data.drafts);
     } catch {
@@ -86,7 +89,17 @@ export default function InviteDraft({ initial, subject, ai }: { initial: string;
               {busy ? "Writing..." : drafts.length ? "Write 3 different ones" : "Write 3 more with Claude"}
             </button>
           </div>
-          {error && <div className="alert error small" role="alert">{error}</div>}
+          {error && (
+            <div className="alert error small" role="alert">
+              {error}
+              {upgrade && (
+                <>
+                  {" "}
+                  <a href="/pricing">See Plus</a>
+                </>
+              )}
+            </div>
+          )}
           {drafts.length > 0 && (
             <ul className="ai-draft-list" aria-live="polite">
               {drafts.map((d, i) => (

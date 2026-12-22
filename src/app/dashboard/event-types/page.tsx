@@ -1,4 +1,7 @@
 import Link from "next/link";
+import UpgradeNote from "@/components/UpgradeNote";
+import { canAdd } from "@/lib/planRules";
+import { planState } from "@/lib/plans";
 import CopyLink from "@/components/CopyLink";
 import { config } from "@/lib/config";
 import { db } from "@/lib/db";
@@ -12,6 +15,7 @@ export default async function EventTypes({ searchParams }: { searchParams: Promi
   const { saved } = await searchParams;
   const me = await requireUser();
   const types = await listEventTypes(me.id);
+  const canNew = canAdd(await planState(me.id), "links", types.length);
   const { time_zone: tz } = await getSettings(me.id);
   const sqlSeats = await db();
   const seatRows = await sqlSeats<{ event_type_id: number; n: number }[]>`
@@ -35,10 +39,13 @@ export default async function EventTypes({ searchParams }: { searchParams: Promi
     <>
       <div className="row spread" style={{ marginBottom: 16 }}>
         <h1>Booking links</h1>
-        <Link className="btn" href="/dashboard/event-types/new">
-          New booking link
-        </Link>
+        {canNew && (
+          <Link className="btn" href="/dashboard/event-types/new">
+            New booking link
+          </Link>
+        )}
       </div>
+      {!canNew && <UpgradeNote feature="links" />}
       {saved && <div className="alert ok">Saved.</div>}
       {types.length === 0 && (
         <div className="card muted">Create your first booking link, for example a 30 minute intro call.</div>

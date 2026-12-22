@@ -57,6 +57,11 @@ export default async function Privacy() {
             account at any time from Calendars and settings; this removes your connected accounts, links and booking
             records from Landline.
           </p>
+          <p>
+            Landline also stores your plan and counts what the plan limits (calendar accounts, booking links and AI
+            drafts this month). If you press Tell me when Plus opens, it notes the date so you can hear when paid plans
+            open.
+          </p>
 
           <h2>How you are feeling</h2>
           <p>

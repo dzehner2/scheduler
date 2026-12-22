@@ -26,12 +26,21 @@ import { QUOTES } from "@/lib/quotes";
 /** Only "rotate" or a clip id from our verified list can be stored. */
 const safeQuote = (v: string) => (v === "rotate" || QUOTES.some((q) => q.clip.id === v) ? v : "rotate");
 import { parseHHMM, type WeeklyHours } from "@/lib/slots";
+import { canAdd, canUse, isPlan, newPlusFeatures, type PlusFeature } from "@/lib/planRules";
+import { markPlusInterest, planState, planUsage, setPlansEnforced, setUserPlan } from "@/lib/plans";
 
 const int = (v: FormDataEntryValue | null, min: number, max: number, label: string): number => {
   const n = Number(v);
   if (!Number.isInteger(n) || n < min || n > max) throw new Error(`${label} must be a whole number from ${min} to ${max}.`);
   return n;
 };
+
+
+class LimitError extends Error {
+  constructor(public feature: PlusFeature) {
+    super(feature);
+  }
+}
 
 // ---------- Calendars and settings ----------
 
@@ -245,7 +254,21 @@ export async function saveEventType(form: FormData) {
     if (!Number.isFinite(values.min_notice_min) || values.min_notice_min < 0 || values.min_notice_min > 60 * 24 * 30) {
       throw new Error("Minimum notice must be between 0 and 720 hours.");
     }
+    // Plan limits: a new link past the Free allowance, or a Plus feature newly switched on.
+    const plan = await planState(me.id);
+    if (!id && !canAdd(plan, "links", (await planUsage(me.id)).links)) throw new LimitError("links");
+    const [old] = id
+      ? await sql<{ theme: string; payment_url: string; kind: string }[]>`
+          select theme, payment_url, kind from event_types where id = ${id} and user_id = ${me.id}`
+      : [];
+    const blocked = newPlusFeatures(
+      plan,
+      { branded: theme === "brand", payment: !!payment_url || !!payment_url_after, group: kind === "group" },
+      old ? { branded: old.theme === "brand", payment: !!old.payment_url, group: old.kind === "group" } : null,
+    );
+    if (blocked.length) throw new LimitError(blocked[0]);
   } catch (err) {
+    if (err instanceof LimitError) redirect(`${back}?limit=${err.feature}`);
     redirect(`${back}?error=${encodeURIComponent(err instanceof Error ? err.message : "Invalid input")}`);
   }
 
@@ -401,6 +424,7 @@ export async function saveVibe(form: FormData) {
 /** "Dream up a vibe": Claude designs a new look from any idea and adds it to the picker, ready to preview. */
 export async function dreamUpVibe(form: FormData) {
   const me = await requireUser();
+  if (!canUse(await planState(me.id), "vibes")) redirect("/dashboard/calendars?limit=vibes#vibe");
   const result = await dreamUp(String(form.get("idea") ?? ""), me.id);
   if ("error" in result) redirect("/dashboard/calendars?vibeerror=" + encodeURIComponent(result.error) + "#vibe");
   revalidatePath("/dashboard", "layout");
@@ -645,4 +669,29 @@ export async function deleteLandingPage(form: FormData) {
   await sql`delete from landing_pages where id = ${Number(form.get("id"))} and user_id = ${me.id}`;
   revalidatePath("/dashboard/event-types");
   redirect("/dashboard/event-types");
+}
+
+// ---------- Plans (owner only) ----------
+
+export async function savePlanSettings(form: FormData) {
+  await requireAdmin();
+  await setPlansEnforced(form.get("enforced") === "on");
+  revalidatePath("/dashboard", "layout");
+  redirect("/dashboard/users?saved=1");
+}
+
+export async function saveUserPlan(form: FormData) {
+  await requireAdmin();
+  const plan = String(form.get("plan") ?? "");
+  if (!isPlan(plan)) redirect("/dashboard/users?error=" + encodeURIComponent("Pick a plan."));
+  await setUserPlan(Number(form.get("id")), plan);
+  revalidatePath("/dashboard/users");
+  redirect("/dashboard/users?saved=1");
+}
+
+/** "Tell me when Plus opens": records interest only; nothing is charged or sent. */
+export async function wantPlus() {
+  const me = await requireUser();
+  await markPlusInterest(me.id);
+  redirect("/pricing?interest=1");
 }

@@ -993,6 +993,72 @@ const set = (q) => fetch(`${FAKE}/__set?${q}`);
   await ldPhone.close();
   await ldCtx.close();
 
+  // 11e. Plan limits: off by default, switched on by the owner when paid plans open
+  await jp.goto(`${APP}/dashboard/calendars`);
+  check((await jp.textContent("[data-testid=plan-card]")).includes("Everything is unlocked for now"), "plan card says limits are off until paid plans open");
+  await jp.goto(`${APP}/pricing`);
+  const pricingText = await jp.textContent("main");
+  check(pricingText.includes("$60") && pricingText.includes("$8 a month") && pricingText.includes("$40") && !/\u2014/.test(pricingText), "pricing page shows the approved prices");
+  await jp.click("text=Tell me when Plus opens");
+  await jp.waitForURL(/pricing\?interest=1/);
+  check((await jp.textContent("main")).includes("Nothing has been charged"), "asking about Plus records interest and charges nothing");
+  await owner.goto(`${APP}/dashboard/users`);
+  check((await owner.textContent("main")).includes("1 person has asked to hear when Plus opens"), "owner sees who wants Plus");
+  await owner.check("input[name=enforced]");
+  await owner.click("form:has(input[name=enforced]) button");
+  await owner.waitForURL(/users\?saved=1/);
+  // Jordan is on Free now: fill up to 3 links, then the New button turns into an upgrade note
+  for (let i = 0; i < 4; i++) {
+    await jp.goto(`${APP}/dashboard/event-types`);
+    if ((await jp.locator("text=New booking link").count()) === 0) break;
+    await jp.click("text=New booking link");
+    await jp.fill("#title", `Extra ${i}`);
+    await jp.fill("#slug", `extra-${i}`);
+    await jp.click("button:has-text('Save')");
+    await jp.waitForURL(/personalize|error=/);
+  }
+  await jp.goto(`${APP}/dashboard/event-types`);
+  check((await jp.locator(".link-card, .card").filter({ hasText: "/jordan/" }).count()) >= 1 && (await jp.locator("text=New booking link").count()) === 0 && (await jp.locator("[data-testid=upgrade-note]").textContent()).includes("3 booking links"), "Free stops at 3 links with an upgrade note");
+  await jp.goto(`${APP}/dashboard/event-types/new`);
+  check((await jp.locator("#title").count()) === 0 && (await jp.locator("[data-testid=upgrade-note] a[href='/pricing']").count()) === 1, "the new-link form is replaced by a See Plus note at the limit");
+  await jp.goto(`${APP}/dashboard/calendars`);
+  const card = await jp.textContent("[data-testid=plan-card]");
+  check(card.includes("Your plan: Free") && card.includes("3 of 3") && card.includes("of 2"), "plan card shows Free usage against the limits");
+  await jp.fill("#idea", "rainy night diner");
+  await jp.click("form.dream-vibe button");
+  await jp.waitForURL(/limit=vibes/);
+  check((await jp.textContent("[data-testid=upgrade-note]")).includes("Dreaming up new vibes is part of Plus"), "dreaming up a vibe is a Plus feature once limits are on");
+  const pgPlans = (pgLib.default || pgLib)(process.env.DATABASE_URL || "postgres://postgres@127.0.0.1:5433/scheduler");
+  const [jrow] = await pgPlans`select id from users where email = 'jordan@x.test'`;
+  await pgPlans`insert into ai_usage_daily (user_id, day, invites) values (${jrow.id}, current_date, 5) on conflict (user_id, day) do update set invites = 5`;
+  const [jlink] = await pgPlans`select id from event_types where user_id = ${jrow.id} order by id limit 1`;
+  const draftRes = await jp.evaluate(async (id) => { const r = await fetch("/api/invite-draft", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ eventTypeId: id, occasion: "coffee", tone: "friendly" }) }); return { status: r.status, body: await r.json() }; }, jlink.id);
+  check(draftRes.status === 402 && draftRes.body.upgrade === true, "Free stops at 5 batches of AI drafts a month");
+  await jp.goto(`${APP}/dashboard/event-types/${jlink.id}`);
+  await jp.selectOption("#theme", "brand");
+  await jp.click("button:has-text('Save')");
+  await jp.waitForURL(/limit=branding|error=/);
+  check(jp.url().includes("limit=branding"), "switching a Free link to company branding asks for Plus");
+  await jp.screenshot({ path: `${OUT}/shot-upgrade-note.png` });
+  // The owner gives Jordan Plus: limits lift and the Landline credit leaves their pages
+  await owner.goto(`${APP}/dashboard/users`);
+  await owner.locator("tr", { hasText: "jordan@x.test" }).locator("select[name=plan]").selectOption("plus");
+  await owner.locator("tr", { hasText: "jordan@x.test" }).locator("button:has-text('Set')").click();
+  await owner.waitForURL(/users\?saved=1/);
+  await jp.goto(`${APP}/dashboard/event-types`);
+  check((await jp.locator("text=New booking link").count()) === 1, "Plus lifts the link limit");
+  const plusPage = await browser.newPage();
+  await plusPage.goto(`${APP}/jordan/intro`);
+  check((await plusPage.locator(".footer .rewind").count()) === 0, "Plus pages drop the Landline credit");
+  await plusPage.close();
+  await jp.goto(`${APP}/dashboard/calendars`);
+  await jp.waitForTimeout(1200);
+  await jp.locator("[data-testid=plan-card]").screenshot({ path: `${OUT}/shot-plan-card.png` });
+  await owner.uncheck("input[name=enforced]");
+  await owner.click("form:has(input[name=enforced]) button");
+  await owner.waitForURL(/users\?saved=1/);
+  await pgPlans.end();
+
   // 12. Owner removes the new user; their pages stop working
   await owner.goto(`${APP}/dashboard/users`);
   owner.once("dialog", (d) => d.accept());

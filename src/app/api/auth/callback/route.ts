@@ -8,6 +8,8 @@ import { currentUser, startSession } from "@/lib/session";
 import { SignupFullError, userForLogin } from "@/lib/users";
 import { INVITE_COOKIE } from "@/lib/phonebook";
 import { SOURCE_COOKIE } from "@/lib/signupSource";
+import { hasAccount, planState, planUsage } from "@/lib/plans";
+import { canAdd } from "@/lib/planRules";
 
 function fail(message: string, to = "/login") {
   const url = new URL(to, config.appUrl);
@@ -63,6 +65,14 @@ export async function GET(req: NextRequest) {
 
     const user = await currentUser();
     if (!user) return fail("Please sign in first.");
+    if (!(await hasAccount(user.id, email))) {
+      const [state, usage] = await Promise.all([planState(user.id), planUsage(user.id)]);
+      if (!canAdd(state, "calendars", usage.calendars)) {
+        const res = NextResponse.redirect(new URL("/dashboard/calendars?limit=calendars", config.appUrl));
+        res.cookies.delete("sched_oauth");
+        return res;
+      }
+    }
     await saveAccount(user.id, email, tokens);
     const res = NextResponse.redirect(new URL(`/dashboard/calendars?connected=${encodeURIComponent(email)}`, config.appUrl));
     res.cookies.delete("sched_oauth");

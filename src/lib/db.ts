@@ -50,6 +50,7 @@ create table if not exists settings (
   booking_calendar_id text
 );
 insert into settings (id) values (1) on conflict do nothing;
+alter table settings add column if not exists plans_enforced boolean not null default false;
 
 create table if not exists event_types (
   id serial primary key,
@@ -154,6 +155,8 @@ create table if not exists users (
   created_at timestamptz not null default now()
 );
 alter table users add column if not exists signup_source text;
+alter table users add column if not exists plan text not null default 'free';
+alter table users add column if not exists plus_interest_at timestamptz;
 create table if not exists bug_reports (
   id serial primary key,
   user_id int references users(id) on delete cascade,

@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import BookingWidget from "@/components/BookingWidget";
 import Footer from "@/components/Footer";
+import { planState } from "@/lib/plans";
 import { resolveVibe } from "@/lib/vibeResolve";
 import { groupSeatsLeft } from "@/lib/booking";
 import { recordUsage } from "@/lib/usage";
@@ -25,6 +26,7 @@ export default async function BookPage({ handle, slug, days, lp }: { handle: str
   const pass = await readPass(lp, t);
   const b = brandingFor(t);
   const branded = b.theme === "brand";
+  const paid = (await planState(t.user_id)).plan !== "free";
   const vibe = await resolveVibe(s.vibe);
   const group =
     t.kind === "group" && t.group_start
@@ -66,7 +68,7 @@ export default async function BookPage({ handle, slug, days, lp }: { handle: str
           }}
         />
       </main>
-      <Footer plain={branded} />
+      <Footer plain={branded || paid} />
     </div>
   );
 }

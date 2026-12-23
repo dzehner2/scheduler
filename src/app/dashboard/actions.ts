@@ -26,8 +26,8 @@ import { QUOTES } from "@/lib/quotes";
 /** Only "rotate" or a clip id from our verified list can be stored. */
 const safeQuote = (v: string) => (v === "rotate" || QUOTES.some((q) => q.clip.id === v) ? v : "rotate");
 import { parseHHMM, type WeeklyHours } from "@/lib/slots";
-import { canAdd, canUse, isPlan, newPlusFeatures, type PlusFeature } from "@/lib/planRules";
-import { markPlusInterest, planState, planUsage, setPlansEnforced, setUserPlan } from "@/lib/plans";
+import { canAdd, canUse, foundingOpen, isPlan, newPlusFeatures, type PlusFeature } from "@/lib/planRules";
+import { foundingTaken, markPlusInterest, planState, planUsage, setPlansEnforced, setUserPlan } from "@/lib/plans";
 
 const int = (v: FormDataEntryValue | null, min: number, max: number, label: string): number => {
   const n = Number(v);
@@ -684,7 +684,11 @@ export async function saveUserPlan(form: FormData) {
   await requireAdmin();
   const plan = String(form.get("plan") ?? "");
   if (!isPlan(plan)) redirect("/dashboard/users?error=" + encodeURIComponent("Pick a plan."));
-  await setUserPlan(Number(form.get("id")), plan);
+  const id = Number(form.get("id"));
+  if (plan === "founding" && (await planState(id)).plan !== "founding" && !foundingOpen(await foundingTaken())) {
+    redirect("/dashboard/users?error=" + encodeURIComponent("Founding is closed: the spots are taken or the deadline has passed."));
+  }
+  await setUserPlan(id, plan);
   revalidatePath("/dashboard/users");
   redirect("/dashboard/users?saved=1");
 }

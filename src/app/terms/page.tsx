@@ -42,8 +42,9 @@ export default async function Terms() {
               Monthly and yearly plans renew automatically at the end of each month or year until you cancel.
             </li>
             <li>
-              A founding member or lifetime plan is a single payment for that plan for as long as Landline runs. It does
-              not renew.
+              The founding member plan is a yearly plan for the first 100 people who join before March 19, 2027. It
+              renews each year at the same price for as long as you stay subscribed. If you cancel, the founding price
+              ends with it.
             </li>
             <li>
               The price and what each plan includes are shown before you pay. Payments are handled by Stripe, and
@@ -63,7 +64,7 @@ export default async function Terms() {
               Phone Book and bookings stay.
             </li>
             <li>
-              If you change your mind within 14 days of your first payment on a plan, including a lifetime plan, ask for a refund and you will get all of it back.
+              If you change your mind within 14 days of your first payment on a plan, ask for a refund and you will get all of it back.
             </li>
             <li>
               After 14 days, payments are not refunded for partial months or years, except where the law requires it

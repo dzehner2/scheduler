@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canAdd, canUse, draftsLeft, FEATURE_NOTE, isPlan, isPlusFeature, limitsFor, newPlusFeatures, PRICES, type PlanState } from "@/lib/planRules";
+import { canAdd, canUse, draftsLeft, FEATURE_NOTE, foundingOpen, foundingSpotsLeft, isPlan, isPlusFeature, limitsFor, newPlusFeatures, PRICES, type PlanState } from "@/lib/planRules";
 
 const free: PlanState = { plan: "free", isOwner: false, enforced: true };
 const off: PlanState = { plan: "free", isOwner: false, enforced: false };
@@ -52,5 +52,21 @@ describe("plan rules", () => {
 
   it("writes upgrade notes without dashes", () => {
     for (const note of Object.values(FEATURE_NOTE)) expect(note).not.toMatch(/\u2014|\u2013/);
+  });
+});
+
+describe("founding spots", () => {
+  it("counts down from 100 and never goes below zero", () => {
+    expect(foundingSpotsLeft(0)).toBe(100);
+    expect(foundingSpotsLeft(37)).toBe(63);
+    expect(foundingSpotsLeft(120)).toBe(0);
+  });
+
+  it("closes when the spots run out or after March 19, 2027 Pacific time", () => {
+    const before = new Date("2027-01-15T12:00:00Z");
+    expect(foundingOpen(10, before)).toBe(true);
+    expect(foundingOpen(100, before)).toBe(false);
+    expect(foundingOpen(10, new Date("2027-03-20T06:59:00Z"))).toBe(true); // 11:59 pm on March 19 in Oregon
+    expect(foundingOpen(10, new Date("2027-03-20T07:00:00Z"))).toBe(false);
   });
 });

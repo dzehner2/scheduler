@@ -6,8 +6,8 @@ import { getSettings } from "@/lib/eventTypes";
 import { requireAdmin } from "@/lib/session";
 import { signupLimit } from "@/lib/users";
 import { sourceLabel } from "@/lib/signupSource";
-import { PLAN_LABEL, PLANS } from "@/lib/planRules";
-import { plansEnforced } from "@/lib/plans";
+import { PLAN_LABEL, PLANS, PRICES } from "@/lib/planRules";
+import { foundingTaken, plansEnforced } from "@/lib/plans";
 import { removeUser, savePlanSettings, saveSignupLimit, saveUserPlan } from "../actions";
 
 interface Row {
@@ -30,6 +30,7 @@ export default async function Users({ searchParams }: { searchParams: Promise<{ 
   const { time_zone } = await getSettings(me.id);
   const limit = await signupLimit();
   const enforced = await plansEnforced();
+  const founders = await foundingTaken();
   const rows = await sql<Row[]>`
     select u.id, u.email, u.handle, u.role, u.created_at, u.signup_source, u.plan, u.plus_interest_at,
       (select count(*)::int from event_types e where e.user_id = u.id) as links,
@@ -125,7 +126,7 @@ export default async function Users({ searchParams }: { searchParams: Promise<{ 
         <p className="muted small">
           Off until paid plans open. When on, people on Free get 2 calendar accounts, 3 booking links and 5 batches of
           AI drafts a month, and Plus features are locked. Links that already use a Plus feature keep working. You are
-          never limited. {wantPlus} {wantPlus === 1 ? "person has" : "people have"} asked to hear when Plus opens.
+          never limited. Founding members: {founders} of {PRICES.foundingSpots}, open until {PRICES.foundingEnds}. {wantPlus} {wantPlus === 1 ? "person has" : "people have"} asked to hear when Plus opens.
         </p>
         <label className="row" style={{ gap: 8 }}>
           <input type="checkbox" name="enforced" defaultChecked={enforced} /> Turn on Free plan limits

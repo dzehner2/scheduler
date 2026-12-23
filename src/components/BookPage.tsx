@@ -26,7 +26,8 @@ export default async function BookPage({ handle, slug, days, lp }: { handle: str
   const pass = await readPass(lp, t);
   const b = brandingFor(t);
   const branded = b.theme === "brand";
-  const paid = (await planState(t.user_id)).plan !== "free";
+  const hostPlan = (await planState(t.user_id)).plan;
+  const paid = hostPlan !== "free";
   const vibe = await resolveVibe(s.vibe);
   const group =
     t.kind === "group" && t.group_start
@@ -49,6 +50,7 @@ export default async function BookPage({ handle, slug, days, lp }: { handle: str
           needsPhone={t.location_type === "phone"}
           maxDaysAhead={t.max_days_ahead}
           branded={branded}
+          founding={!branded && hostPlan === "founding"}
           brandName={b.name}
           logoUrl={b.logoUrl}
           vibeCopy={branded ? undefined : { tagline: vibe.tagline, pick: vibe.pick, done: vibe.done }}

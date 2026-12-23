@@ -30,6 +30,13 @@ export async function setUserPlan(userId: number, plan: Plan): Promise<void> {
   await sql`update users set plan = ${plan} where id = ${userId}`;
 }
 
+/** How many founding spots are taken. */
+export async function foundingTaken(): Promise<number> {
+  const sql = await db();
+  const [row] = await sql<{ n: number }[]>`select count(*)::int as n from users where plan = 'founding'`;
+  return row?.n ?? 0;
+}
+
 export async function markPlusInterest(userId: number): Promise<void> {
   const sql = await db();
   await sql`update users set plus_interest_at = coalesce(plus_interest_at, now()) where id = ${userId}`;

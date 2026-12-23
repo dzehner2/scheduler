@@ -1131,3 +1131,13 @@ td.actions .btn { display: inline-block; }
 .plan li { margin: 4px 0; }
 .plan-price { font-size: 1.8rem; font-weight: 700; margin: 0 0 8px; }
 .plan-main { border-width: 2px; }
+
+/* Founding member badge */
+.host-line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.founding-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 0.78rem; font-weight: 600; letter-spacing: 0.02em;
+  padding: 2px 8px; border: 1.5px solid currentColor; border-radius: 999px;
+  line-height: 1.4; white-space: nowrap;
+}
+.plan-spots { font-weight: 600; margin: 4px 0 0; }

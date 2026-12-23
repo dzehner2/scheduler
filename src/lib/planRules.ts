@@ -14,6 +14,15 @@ export const PRICES = {
   foundingEnds: "March 19, 2027",
 } as const;
 
+/** Founding closes at the end of March 19, 2027, Pacific time (PDT), or when the spots run out. */
+export const FOUNDING_CLOSES_AT = new Date("2027-03-20T07:00:00Z");
+
+export const foundingSpotsLeft = (taken: number) => Math.max(0, PRICES.foundingSpots - taken);
+
+/** Can one more person become a founding member? */
+export const foundingOpen = (taken: number, now: Date = new Date()) =>
+  foundingSpotsLeft(taken) > 0 && now.getTime() < FOUNDING_CLOSES_AT.getTime();
+
 export const PLAN_LABEL: Record<Plan, string> = { free: "Free", plus: "Plus", founding: "Founding member" };
 
 export interface Limits {

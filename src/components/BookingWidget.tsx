@@ -7,6 +7,7 @@ import { MAX_ANSWER, MAX_GOAL, sameAnswer } from "@/lib/personalize";
 import QuoteRotator from "@/components/QuoteRotator";
 import { AUTOPAY_QUOTE } from "@/lib/quotes";
 import { joinDays } from "@/lib/invite";
+import FoundingBadge from "./FoundingBadge";
 
 interface Props {
   /** null for the primary owner's root links */
@@ -15,6 +16,7 @@ interface Props {
   title: string;
   description: string;
   hostName: string;
+  founding?: boolean;
   durationMin: number;
   location: string;
   needsPhone: boolean;
@@ -237,7 +239,12 @@ export default function BookingWidget(p: Props) {
           ) : p.brandName ? (
             <div className="brand-name">{p.brandName}</div>
           ) : null)}
-        {p.hostName && <div className="muted">{p.hostName}</div>}
+        {(p.hostName || p.founding) && (
+          <div className="host-line">
+            {p.hostName && <span className="muted">{p.hostName}</span>}
+            {p.founding && <FoundingBadge />}
+          </div>
+        )}
         <h1>{p.title}</h1>
         <div className="ticket-meta">
           <span className="stamp">{p.durationMin} min</span>

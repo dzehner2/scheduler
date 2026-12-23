@@ -3,8 +3,9 @@ import Link from "next/link";
 import Footer from "@/components/Footer";
 import Logo from "@/components/Logo";
 import { wantPlus } from "@/app/dashboard/actions";
-import { FREE_LIMITS, PLAN_LABEL, PRICES } from "@/lib/planRules";
-import { planState, plansEnforced } from "@/lib/plans";
+import FoundingBadge from "@/components/FoundingBadge";
+import { FREE_LIMITS, foundingOpen, foundingSpotsLeft, PLAN_LABEL, PRICES } from "@/lib/planRules";
+import { foundingTaken, planState, plansEnforced } from "@/lib/plans";
 import { currentUser } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
@@ -15,6 +16,9 @@ export default async function Pricing({ searchParams }: { searchParams: Promise<
   const me = await currentUser();
   const state = me ? await planState(me.id) : null;
   const enforced = await plansEnforced();
+  const taken = await foundingTaken();
+  const left = foundingSpotsLeft(taken);
+  const open = foundingOpen(taken);
 
   return (
     <>
@@ -65,10 +69,19 @@ export default async function Pricing({ searchParams }: { searchParams: Promise<
               <p className="small muted" style={{ marginTop: -8 }}>
                 First {PRICES.foundingSpots} people, until {PRICES.foundingEnds}
               </p>
+              <p className="plan-spots" data-testid="founding-spots">
+                {open
+                  ? `${left} of ${PRICES.foundingSpots} spots left`
+                  : left === 0
+                    ? "All founding spots are taken"
+                    : "Founding closed on " + PRICES.foundingEnds}
+              </p>
               <ul>
                 <li>Everything in Plus</li>
                 <li>Your price stays the same for as long as you stay</li>
-                <li>A founding badge on your page</li>
+                <li>
+                  A badge on your booking pages: <FoundingBadge />
+                </li>
               </ul>
             </div>
           </div>
